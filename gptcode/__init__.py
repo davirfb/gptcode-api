@@ -26,6 +26,7 @@ from gptcode.erros import ErroDominio
 
 RAIZ = Path(__file__).resolve().parent.parent
 log = logging.getLogger(__name__)
+VARIAVEIS_HOST_VERCEL = ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL")
 
 MENSAGENS_HTTP = {
     400: "Requisição inválida.",
@@ -58,11 +59,13 @@ def criar_app(config: dict | None = None) -> Flask:
     load_dotenv(RAIZ / ".env")  # só para desenvolvimento local; não sobrescreve variáveis já definidas
     app = Flask(__name__)
     desenvolvimento = env_bool("DESENVOLVIMENTO")
+    # domínios que a própria Vercel informa (produção, branch e deploy atual) entram em ALLOWED_HOSTS
+    hosts = env_lista("ALLOWED_HOSTS") + [os.environ[nome] for nome in VARIAVEIS_HOST_VERCEL if os.getenv(nome)]
     app.config.update(
         DESENVOLVIMENTO=desenvolvimento,
         SECRET_KEY=os.getenv("SECRET_KEY", ""),
         TOKEN_MINUTOS=int(os.getenv("TOKEN_MINUTOS", "60")),
-        TRUSTED_HOSTS=env_lista("ALLOWED_HOSTS") or None,
+        TRUSTED_HOSTS=hosts or None,
         CORS_ORIGINS=env_lista("CORS_ORIGINS"),
         PROXY_HOPS=int(os.getenv("PROXY_HOPS", "0" if desenvolvimento else "1")),
         MAX_CONTENT_LENGTH=1024 * 1024,  # 1 MB: a API só recebe JSON

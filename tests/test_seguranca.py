@@ -110,3 +110,12 @@ def test_especificacao_openapi_valida_e_completa(app):
             rotas |= {(caminho, m) for m in regra.methods - {"HEAD", "OPTIONS"}}
     assert rotas - documentadas == set(), "rotas sem documentação"
     assert documentadas - rotas == set(), "documentação de rotas que não existem"
+
+
+def test_dominios_da_vercel_entram_em_allowed_hosts(monkeypatch):
+    monkeypatch.delenv("DESENVOLVIMENTO", raising=False)
+    monkeypatch.setenv("ALLOWED_HOSTS", "api.gptcode.dev")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "gptcode-api.vercel.app")
+    monkeypatch.setenv("SECRET_KEY", "x" * 50)
+    app = criar_app()
+    assert app.config["TRUSTED_HOSTS"] == ["api.gptcode.dev", "gptcode-api.vercel.app"]
