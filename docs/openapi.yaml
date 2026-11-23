@@ -1,0 +1,1405 @@
+openapi: 3.0.3
+info:
+  title: API GPTcode
+  version: 1.0.0
+  description: |
+    API REST do **GPTcode** — Grupo de Pesquisa em Tecnologias Computacionais do Instituto Federal de Brasília (IFB).
+
+    Mantém o conteúdo do site do grupo: **categorias e membros da equipe, projetos de pesquisa, publicações,
+    canais de contato** e as **mensagens** enviadas pelo formulário de contato. Foi construída no Projeto
+    Integrador III e expandida na disciplina de Programação para Internet (PostgreSQL, JWT, paginação,
+    busca, ordenação e hospedagem na Vercel).
+
+    ## Autenticação (JWT)
+    1. `POST /auth/login` com `{"email": "...", "senha": "..."}` → recebe `access_token` (válido por 60 min).
+    2. Envie o cabeçalho `Authorization: Bearer <access_token>`. Aqui no Swagger: botão **Authorize**.
+    3. `POST /auth/logout` revoga o token no servidor.
+
+    Após 5 senhas erradas seguidas (mesmo IP + e-mail) o login fica bloqueado por 15 minutos (HTTP 429).
+
+    ## Permissões
+    | Operação | Anônimo | Editor | Administrador |
+    |---|---|---|---|
+    | `GET` do conteúdo (categorias, membros, tags, projetos, publicações, contatos) | ✔ | ✔ | ✔ |
+    | `POST`, `PUT`, `PATCH` do conteúdo | 401 | ✔ | ✔ |
+    | `DELETE` de qualquer registro | 401 | 403 | ✔ |
+    | `POST /mensagens` (formulário de contato) | ✔ (5 a cada 10 min por IP) | ✔ | ✔ |
+    | `GET` e `PATCH /mensagens` | 401 | ✔ | ✔ |
+    | `/usuarios` | 401 | 403 | ✔ |
+
+    Sem autenticação, `/membros` mostra só os membros ativos e não mostra o e-mail.
+
+    ## Convenções
+    - Corpo das requisições em JSON (`Content-Type: application/json`), até 1 MB.
+    - `PUT` substitui o registro inteiro (campos omitidos viram `null`); `PATCH` altera só os campos enviados.
+    - Ausência de valor é sempre `null`. Datas no formato ISO 8601 (UTC).
+    - Listas são paginadas: `?page=` e `?page_size=` (padrão 10, máximo 100). Resposta com `count`, `page`,
+      `page_size`, `total_pages`, `next`, `previous` e `results`.
+    - Busca textual com `?search=` (sem diferenciar maiúsculas) e ordenação com `?ordering=campo` (crescente)
+      ou `?ordering=-campo` (decrescente).
+
+    ## Códigos de resposta
+    | Código | Quando |
+    |---|---|
+    | 200 | Leitura ou alteração bem-sucedida. |
+    | 201 | Registro criado (cabeçalho `Location` com o endereço dele). |
+    | 204 | Exclusão bem-sucedida (sem corpo). |
+    | 400 | Corpo que não é JSON, JSON malformado ou que não é um objeto. |
+    | 401 | Sem token, token inválido/expirado/revogado, ou login recusado. |
+    | 403 | Autenticado, mas o perfil não permite a operação. |
+    | 404 | Registro ou página inexistente. |
+    | 405 | Método não permitido no endereço. |
+    | 409 | Valor duplicado (título, e-mail, DOI…) ou registro em uso. |
+    | 413 | Corpo maior que 1 MB. |
+    | 422 | Dados inválidos: `campos` diz o problema de cada campo. |
+    | 429 | Muitas tentativas (login ou formulário de contato). |
+    | 500 | Erro interno (a resposta nunca traz detalhes técnicos). |
+  contact:
+    name: Equipe GPTcode — TSI/IFB
+servers:
+  - url: /api/v1
+    description: Este servidor
+tags:
+  - name: Geral
+  - name: Autenticação
+  - name: Categorias
+    description: Seções da página Equipe (Professores, Graduação...).
+  - name: Membros
+    description: Integrantes do grupo de pesquisa.
+  - name: Tags
+    description: Áreas de interesse dos membros (somente leitura).
+  - name: Projetos
+  - name: Publicações
+  - name: Contatos
+    description: Canais exibidos na página Contato do site.
+  - name: Mensagens
+    description: Mensagens do formulário de contato.
+  - name: Usuários
+    description: Contas com acesso de escrita (só administradores).
+
+# Conjuntos de respostas reaproveitados com âncoras YAML (&nome / *nome).
+# Extensões x- são ignoradas pelas ferramentas OpenAPI.
+x-respostas-exclusao: &exclusao
+  "204": {description: Registro excluído (sem corpo).}
+  "401": {$ref: "#/components/responses/NaoAutenticado"}
+  "403": {$ref: "#/components/responses/SemPermissao"}
+  "404": {$ref: "#/components/responses/NaoEncontrado"}
+  "409": {$ref: "#/components/responses/Conflito"}
+x-respostas-alteracao-categoria: &alteracao-categoria
+  "200":
+    description: Categoria atualizada.
+    content:
+      application/json:
+        schema: {$ref: "#/components/schemas/Categoria"}
+  "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+  "401": {$ref: "#/components/responses/NaoAutenticado"}
+  "404": {$ref: "#/components/responses/NaoEncontrado"}
+  "409": {$ref: "#/components/responses/Conflito"}
+  "422": {$ref: "#/components/responses/DadosInvalidos"}
+x-respostas-alteracao-membro: &alteracao-membro
+  "200":
+    description: Membro atualizado.
+    content:
+      application/json:
+        schema: {$ref: "#/components/schemas/Membro"}
+  "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+  "401": {$ref: "#/components/responses/NaoAutenticado"}
+  "404": {$ref: "#/components/responses/NaoEncontrado"}
+  "409": {$ref: "#/components/responses/Conflito"}
+  "422": {$ref: "#/components/responses/DadosInvalidos"}
+x-respostas-alteracao-projeto: &alteracao-projeto
+  "200":
+    description: Projeto atualizado.
+    content:
+      application/json:
+        schema: {$ref: "#/components/schemas/Projeto"}
+  "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+  "401": {$ref: "#/components/responses/NaoAutenticado"}
+  "404": {$ref: "#/components/responses/NaoEncontrado"}
+  "409": {$ref: "#/components/responses/Conflito"}
+  "422": {$ref: "#/components/responses/DadosInvalidos"}
+x-respostas-alteracao-publicacao: &alteracao-publicacao
+  "200":
+    description: Publicação atualizada.
+    content:
+      application/json:
+        schema: {$ref: "#/components/schemas/Publicacao"}
+  "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+  "401": {$ref: "#/components/responses/NaoAutenticado"}
+  "404": {$ref: "#/components/responses/NaoEncontrado"}
+  "409": {$ref: "#/components/responses/Conflito"}
+  "422": {$ref: "#/components/responses/DadosInvalidos"}
+x-respostas-alteracao-contato: &alteracao-contato
+  "200":
+    description: Contato atualizado.
+    content:
+      application/json:
+        schema: {$ref: "#/components/schemas/Contato"}
+  "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+  "401": {$ref: "#/components/responses/NaoAutenticado"}
+  "404": {$ref: "#/components/responses/NaoEncontrado"}
+  "409": {$ref: "#/components/responses/Conflito"}
+  "422": {$ref: "#/components/responses/DadosInvalidos"}
+
+
+paths:
+  /:
+    get:
+      tags: [Geral]
+      summary: Índice da API
+      description: Lista os recursos disponíveis e o endereço da documentação.
+      operationId: indice
+      responses:
+        "200":
+          description: Índice.
+          content:
+            application/json:
+              example:
+                nome: API GPTcode
+                versao: 1.0.0
+                documentacao: https://gptcode-api.vercel.app/api/docs
+                autenticacao: https://gptcode-api.vercel.app/api/v1/auth/login
+                recursos:
+                  projetos: https://gptcode-api.vercel.app/api/v1/projetos
+  /saude:
+    get:
+      tags: [Geral]
+      summary: Verifica a API e a conexão com o banco
+      operationId: saude
+      responses:
+        "200":
+          description: API e banco de dados funcionando.
+          content:
+            application/json:
+              example: {status: ok, banco_de_dados: ok}
+        "500": {$ref: "#/components/responses/ErroInterno"}
+
+  /auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Login (gera o token JWT)
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, senha]
+              properties:
+                email: {type: string, format: email}
+                senha: {type: string, format: password}
+            example: {email: editor@ifb.edu.br, senha: SenhaForte123}
+      responses:
+        "200":
+          description: Login aceito.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: {type: string}
+                  token_type: {type: string, example: Bearer}
+                  expires_in: {type: integer, description: Validade em segundos., example: 3600}
+                  usuario: {$ref: "#/components/schemas/Usuario"}
+              example:
+                access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwicGVyZmlsIjoiZWRpdG9yIn0.assinatura
+                token_type: Bearer
+                expires_in: 3600
+                usuario: {id: 2, nome: Editor GPTcode, email: editor@ifb.edu.br, perfil: editor, perfil_rotulo: Editor,
+                          ativo: true, criado_em: "2026-11-20T13:00:00+00:00", ultimo_acesso_em: "2026-11-23T18:00:00+00:00"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401":
+          description: E-mail ou senha incorretos, ou conta desativada (a mensagem não revela se o e-mail existe).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Erro"}
+              example: {erro: E-mail ou senha incorretos.}
+        "429":
+          description: Bloqueado após 5 senhas erradas seguidas.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Erro"}
+              example: {erro: Muitas tentativas incorretas. Tente novamente em 15 minuto(s).}
+  /auth/logout:
+    post:
+      tags: [Autenticação]
+      summary: Logout (revoga todos os tokens da conta)
+      operationId: logout
+      security: [{bearerAuth: []}]
+      responses:
+        "204": {description: Tokens revogados.}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+  /auth/me:
+    get:
+      tags: [Autenticação]
+      summary: Dados da conta dona do token
+      operationId: eu
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Conta autenticada.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Usuario"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+
+  /usuarios:
+    get:
+      tags: [Usuários]
+      summary: Lista as contas
+      operationId: listarUsuarios
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [nome, -nome, email, -email, criado_em, -criado_em, ultimo_acesso_em, -ultimo_acesso_em]}
+        - {name: perfil, in: query, schema: {type: string, enum: [admin, editor]}}
+        - {name: ativo, in: query, schema: {type: boolean}}
+      responses:
+        "200":
+          description: Página de usuários (sem senha nem hash).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaginaUsuarios"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "403": {$ref: "#/components/responses/SemPermissao"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    post:
+      tags: [Usuários]
+      summary: Cria uma conta
+      operationId: criarUsuario
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/UsuarioEntrada"}
+            example: {nome: Nova Pessoa, email: nova@ifb.edu.br, perfil: editor, senha: SenhaForte123}
+      responses:
+        "201": {$ref: "#/components/responses/UsuarioCriado"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "403": {$ref: "#/components/responses/SemPermissao"}
+        "409": {$ref: "#/components/responses/Conflito"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+  /usuarios/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Usuários]
+      summary: Consulta uma conta
+      operationId: obterUsuario
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Conta.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Usuario"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "403": {$ref: "#/components/responses/SemPermissao"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+    patch:
+      tags: [Usuários]
+      summary: Altera nome, e-mail, perfil, situação ou senha
+      description: Desativar a conta, mudar o perfil ou trocar a senha revoga os tokens já emitidos para ela.
+        O administrador não pode desativar a si mesmo nem retirar o próprio perfil de administrador.
+      operationId: atualizarUsuario
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome: {type: string}
+                email: {type: string, format: email}
+                perfil: {type: string, enum: [admin, editor]}
+                ativo: {type: boolean}
+                senha: {type: string, format: password}
+            example: {ativo: false}
+      responses:
+        "200":
+          description: Conta atualizada.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Usuario"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "403": {$ref: "#/components/responses/SemPermissao"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+        "409": {$ref: "#/components/responses/Conflito"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+
+  /categorias:
+    get:
+      tags: [Categorias]
+      summary: Lista as categorias
+      operationId: listarCategorias
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [titulo, -titulo, ordem_exibicao, -ordem_exibicao, id, -id]}
+      responses:
+        "200":
+          description: Página de categorias.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaginaCategorias"}
+        "404": {$ref: "#/components/responses/PaginaInexistente"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    post:
+      tags: [Categorias]
+      summary: Cria uma categoria
+      operationId: criarCategoria
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CategoriaEntrada"}
+            example: {titulo: Pós-graduação, mensagem_vazia: Nenhum pós-graduando ainda}
+      responses:
+        "201":
+          description: Categoria criada (o `slug` é gerado a partir do título).
+          headers: {Location: {$ref: "#/components/headers/Location"}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Categoria"}
+              example: {id: 5, slug: pos-graduacao, titulo: Pós-graduação, mensagem_vazia: Nenhum pós-graduando ainda,
+                        ordem_exibicao: 4, total_membros: 0}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "409": {$ref: "#/components/responses/Conflito"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+  /categorias/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Categorias]
+      summary: Consulta uma categoria
+      operationId: obterCategoria
+      responses:
+        "200":
+          description: Categoria.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Categoria"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+    put:
+      tags: [Categorias]
+      summary: Substitui uma categoria
+      operationId: substituirCategoria
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Categoria"}
+      responses: *alteracao-categoria
+    patch:
+      tags: [Categorias]
+      summary: Altera campos de uma categoria
+      operationId: alterarCategoria
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CategoriaEntrada"}
+            example: {ordem_exibicao: 0}
+      responses: *alteracao-categoria
+    delete:
+      tags: [Categorias]
+      summary: Exclui uma categoria (só administrador)
+      description: Responde 409 se a categoria ainda tiver membros.
+      operationId: excluirCategoria
+      security: [{bearerAuth: []}]
+      responses: *exclusao
+
+  /membros:
+    get:
+      tags: [Membros]
+      summary: Lista os membros
+      description: Sem autenticação, só aparecem os membros ativos e sem o e-mail.
+      operationId: listarMembros
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [nome, -nome, ordem_exibicao, -ordem_exibicao, criado_em, -criado_em, id, -id]}
+        - {name: categoria, in: query, description: Id ou slug da categoria., schema: {type: string}, example: professores}
+        - {name: tag, in: query, description: Nome de uma tag (sem diferenciar maiúsculas)., schema: {type: string}}
+        - {name: ativo, in: query, description: Só com autenticação., schema: {type: boolean}}
+      responses:
+        "200":
+          description: Página de membros.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaginaMembros"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "404": {$ref: "#/components/responses/PaginaInexistente"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    post:
+      tags: [Membros]
+      summary: Cadastra um membro
+      operationId: criarMembro
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Membro"}
+      responses:
+        "201":
+          description: Membro criado.
+          headers: {Location: {$ref: "#/components/headers/Location"}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Membro"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "409": {$ref: "#/components/responses/Conflito"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+  /membros/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Membros]
+      summary: Consulta um membro
+      description: Membro inativo responde 404 para quem não está autenticado.
+      operationId: obterMembro
+      responses:
+        "200":
+          description: Membro.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Membro"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+    put:
+      tags: [Membros]
+      summary: Substitui um membro
+      operationId: substituirMembro
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Membro"}
+      responses: *alteracao-membro
+    patch:
+      tags: [Membros]
+      summary: Altera campos de um membro
+      operationId: alterarMembro
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/MembroEntrada"}
+            example: {funcao: Bolsista PIBITI, tags: [IA, Jogos]}
+      responses: *alteracao-membro
+    delete:
+      tags: [Membros]
+      summary: Exclui um membro (só administrador)
+      description: Responde 409 se o membro orientar algum projeto. Nos projetos em que ele participava,
+        o vínculo vira participante externo com o mesmo nome (o histórico não se perde).
+      operationId: excluirMembro
+      security: [{bearerAuth: []}]
+      responses: *exclusao
+
+  /tags:
+    get:
+      tags: [Tags]
+      summary: Lista as tags com o total de membros
+      operationId: listarTags
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [nome, -nome, total_membros, -total_membros]}
+      responses:
+        "200":
+          description: Página de tags.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: "#/components/schemas/Pagina"}
+                  - type: object
+                    properties:
+                      results:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: {type: integer}
+                            nome: {type: string}
+                            total_membros: {type: integer}
+        "404": {$ref: "#/components/responses/PaginaInexistente"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+
+  /projetos:
+    get:
+      tags: [Projetos]
+      summary: Lista os projetos
+      operationId: listarProjetos
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [titulo, -titulo, ano_inicio, -ano_inicio, ano_fim, -ano_fim, criado_em, -criado_em,
+                                        ordem_exibicao, -ordem_exibicao, id, -id]}
+        - {name: status, in: query, schema: {$ref: "#/components/schemas/StatusProjeto"}}
+        - {name: modalidade, in: query, schema: {$ref: "#/components/schemas/Modalidade"}}
+        - {name: orientador_id, in: query, schema: {type: integer}}
+        - {name: ano, in: query, description: Projetos em andamento naquele ano., schema: {type: integer}, example: 2025}
+      responses:
+        "200":
+          description: Página de projetos. A busca considera título, descrição, orientador e participantes.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaginaProjetos"}
+        "404": {$ref: "#/components/responses/PaginaInexistente"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    post:
+      tags: [Projetos]
+      summary: Cadastra um projeto
+      operationId: criarProjeto
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Projeto"}
+      responses:
+        "201":
+          description: Projeto criado.
+          headers: {Location: {$ref: "#/components/headers/Location"}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Projeto"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "409": {$ref: "#/components/responses/Conflito"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+  /projetos/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Projetos]
+      summary: Consulta um projeto
+      operationId: obterProjeto
+      responses:
+        "200":
+          description: Projeto.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Projeto"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+    put:
+      tags: [Projetos]
+      summary: Substitui um projeto
+      operationId: substituirProjeto
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Projeto"}
+      responses: *alteracao-projeto
+    patch:
+      tags: [Projetos]
+      summary: Altera campos de um projeto
+      description: As regras entre campos consideram os valores já salvos (ex.; concluir exige `ano_fim`).
+      operationId: alterarProjeto
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ProjetoEntrada"}
+            example: {status: concluido, ano_fim: 2026}
+      responses: *alteracao-projeto
+    delete:
+      tags: [Projetos]
+      summary: Exclui um projeto (só administrador)
+      operationId: excluirProjeto
+      security: [{bearerAuth: []}]
+      responses: *exclusao
+
+  /publicacoes:
+    get:
+      tags: [Publicações]
+      summary: Lista as publicações (mais recentes primeiro)
+      operationId: listarPublicacoes
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [ano, -ano, titulo, -titulo, criado_em, -criado_em, id, -id]}
+        - {name: tipo, in: query, schema: {$ref: "#/components/schemas/TipoPublicacao"}}
+        - {name: ano, in: query, schema: {type: integer}}
+        - {name: ano_min, in: query, schema: {type: integer}}
+        - {name: ano_max, in: query, schema: {type: integer}}
+        - {name: projeto_id, in: query, schema: {type: integer}}
+      responses:
+        "200":
+          description: Página de publicações. A busca considera título, veículo, DOI e autores.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaginaPublicacoes"}
+        "404": {$ref: "#/components/responses/PaginaInexistente"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    post:
+      tags: [Publicações]
+      summary: Cadastra uma publicação
+      operationId: criarPublicacao
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Publicacao"}
+      responses:
+        "201":
+          description: Publicação criada.
+          headers: {Location: {$ref: "#/components/headers/Location"}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Publicacao"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "409": {$ref: "#/components/responses/Conflito"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+  /publicacoes/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Publicações]
+      summary: Consulta uma publicação
+      operationId: obterPublicacao
+      responses:
+        "200":
+          description: Publicação.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Publicacao"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+    put:
+      tags: [Publicações]
+      summary: Substitui uma publicação
+      operationId: substituirPublicacao
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Publicacao"}
+      responses: *alteracao-publicacao
+    patch:
+      tags: [Publicações]
+      summary: Altera campos de uma publicação
+      operationId: alterarPublicacao
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PublicacaoEntrada"}
+            example: {veiculo: Revista Brasileira de Informática na Educação}
+      responses: *alteracao-publicacao
+    delete:
+      tags: [Publicações]
+      summary: Exclui uma publicação (só administrador)
+      operationId: excluirPublicacao
+      security: [{bearerAuth: []}]
+      responses: *exclusao
+
+  /contatos:
+    get:
+      tags: [Contatos]
+      summary: Lista os canais de contato
+      operationId: listarContatos
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [ordem_exibicao, -ordem_exibicao, titulo, -titulo, id, -id]}
+        - {name: tipo, in: query, schema: {$ref: "#/components/schemas/TipoContato"}}
+      responses:
+        "200":
+          description: Página de contatos.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaginaContatos"}
+        "404": {$ref: "#/components/responses/PaginaInexistente"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    post:
+      tags: [Contatos]
+      summary: Cadastra um canal de contato
+      operationId: criarContato
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Contato"}
+      responses:
+        "201":
+          description: Contato criado. Para o tipo `email`, `link` (mailto:) e `icone` são preenchidos sozinhos.
+          headers: {Location: {$ref: "#/components/headers/Location"}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Contato"}
+              example: {id: 3, tipo: email, titulo: Secretaria, valor: sec@ifb.edu.br, subtitulo: null,
+                        link: "mailto:sec@ifb.edu.br", icone: bi-envelope-fill, ordem_exibicao: 2,
+                        atualizado_em: "2026-11-23T18:00:00+00:00", tipo_rotulo: E-mail}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "409": {$ref: "#/components/responses/Conflito"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+  /contatos/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Contatos]
+      summary: Consulta um canal de contato
+      operationId: obterContato
+      responses:
+        "200":
+          description: Contato.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Contato"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+    put:
+      tags: [Contatos]
+      summary: Substitui um canal de contato
+      operationId: substituirContato
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: "#/components/requestBodies/Contato"}
+      responses: *alteracao-contato
+    patch:
+      tags: [Contatos]
+      summary: Altera campos de um canal de contato
+      operationId: alterarContato
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ContatoEntrada"}
+            example: {subtitulo: Atendimento de segunda a sexta}
+      responses: *alteracao-contato
+    delete:
+      tags: [Contatos]
+      summary: Exclui um canal de contato (só administrador)
+      operationId: excluirContato
+      security: [{bearerAuth: []}]
+      responses: *exclusao
+
+  /mensagens:
+    get:
+      tags: [Mensagens]
+      summary: Lista as mensagens recebidas (mais recentes primeiro)
+      operationId: listarMensagens
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: "#/components/parameters/Page"}
+        - {$ref: "#/components/parameters/PageSize"}
+        - {$ref: "#/components/parameters/Search"}
+        - name: ordering
+          in: query
+          schema: {type: string, enum: [recebida_em, -recebida_em, nome_remetente, -nome_remetente]}
+        - {name: lida, in: query, schema: {type: boolean}}
+      responses:
+        "200":
+          description: Página de mensagens.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PaginaMensagens"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "404": {$ref: "#/components/responses/PaginaInexistente"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    post:
+      tags: [Mensagens]
+      summary: Envia uma mensagem (formulário de contato — público)
+      description: |
+        Rota pública usada pelo formulário de contato do site. Limite de 5 mensagens a cada 10 minutos por IP
+        (HTTP 429). A mesma mensagem do mesmo e-mail reenviada em até 10 minutos não é duplicada.
+        Sem autenticação a resposta traz só `id` e `recebida_em`.
+      operationId: criarMensagem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/MensagemEntrada"}
+            example: {nome_remetente: Maria Silva, email_remetente: maria@example.com, assunto: Participar do grupo,
+                      mensagem: Olá! Gostaria de saber como participar dos projetos do GPTcode.}
+      responses:
+        "201":
+          description: Mensagem recebida.
+          headers: {Location: {$ref: "#/components/headers/Location"}}
+          content:
+            application/json:
+              example: {id: 7, recebida_em: "2026-11-23T18:00:00+00:00"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+        "429":
+          description: Muitas mensagens do mesmo IP.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Erro"}
+              example: {erro: Você enviou muitas mensagens seguidas. Tente novamente em 10 minuto(s).}
+  /mensagens/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Mensagens]
+      summary: Consulta uma mensagem
+      operationId: obterMensagem
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Mensagem.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Mensagem"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+    patch:
+      tags: [Mensagens]
+      summary: Marca como lida ou não lida
+      operationId: marcarMensagem
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lida]
+              properties:
+                lida: {type: boolean}
+            example: {lida: true}
+      responses:
+        "200":
+          description: Mensagem atualizada.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Mensagem"}
+        "400": {$ref: "#/components/responses/RequisicaoInvalida"}
+        "401": {$ref: "#/components/responses/NaoAutenticado"}
+        "404": {$ref: "#/components/responses/NaoEncontrado"}
+        "422": {$ref: "#/components/responses/DadosInvalidos"}
+    delete:
+      tags: [Mensagens]
+      summary: Exclui uma mensagem (só administrador)
+      operationId: excluirMensagem
+      security: [{bearerAuth: []}]
+      responses: *exclusao
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token obtido em `POST /auth/login`.
+
+  headers:
+    Location:
+      description: Endereço do registro criado.
+      schema: {type: string, example: /api/v1/projetos/10}
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 1
+    Page:
+      name: page
+      in: query
+      description: Número da página (a partir de 1).
+      schema: {type: integer, minimum: 1, default: 1}
+    PageSize:
+      name: page_size
+      in: query
+      description: Itens por página.
+      schema: {type: integer, minimum: 1, maximum: 100, default: 10}
+    Search:
+      name: search
+      in: query
+      description: Busca textual (sem diferenciar maiúsculas).
+      schema: {type: string, maxLength: 100}
+
+  requestBodies:
+    Categoria:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/CategoriaEntrada"}
+          example: {titulo: Professores Pesquisadores, slug: professores, mensagem_vazia: Nenhum professor ainda,
+                    ordem_exibicao: 0}
+    Membro:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/MembroEntrada"}
+          example: {categoria_id: 2, nome: Nova Integrante, funcao: Bolsista PIBIC, email: nova@estudante.ifb.edu.br,
+                    github_url: novaintegrante, lattes_url: "1234567890123456", tags: [IA, Web], ativo: true}
+    Projeto:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ProjetoEntrada"}
+          example:
+            titulo: Realidade Aumentada no combate ao tabagismo
+            modalidade: TCC
+            status: em_andamento
+            ano_inicio: 2026
+            orientador_id: 1
+            descricao: Aplicativo de RA para campanhas de saúde.
+            participantes:
+              - {membro_id: 5}
+              - {nome: Pessoa Externa, papel: colaborador}
+    Publicacao:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/PublicacaoEntrada"}
+          example:
+            titulo: Gamificação no ensino de estruturas de dados
+            ano: 2026
+            tipo: anais
+            veiculo: Anais do SBIE 2026
+            doi: https://doi.org/10.5753/sbie.2026.1234
+            autores:
+              - {nome: "PEREIRA, Dauster S.", membro_id: 1}
+              - "SANTOS, Mayara V. M."
+            projeto_id: 2
+    Contato:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ContatoEntrada"}
+          example: {tipo: email, titulo: E-mail do grupo, valor: gptcode@ifb.edu.br}
+
+  responses:
+    RequisicaoInvalida:
+      description: Corpo ausente, que não é JSON, JSON malformado ou que não é um objeto.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erro"}
+          example: {erro: JSON malformado.}
+    NaoAutenticado:
+      description: 'Sem token, ou token inválido, expirado ou revogado. Vem com `WWW-Authenticate: Bearer`.'
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erro"}
+          example: {erro: "Autenticação necessária: envie 'Authorization: Bearer <token>' (obtido em POST /api/v1/auth/login)."}
+    SemPermissao:
+      description: Autenticado, mas o perfil não permite a operação.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erro"}
+          example: {erro: Apenas administradores podem realizar esta operação.}
+    NaoEncontrado:
+      description: Registro inexistente.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erro"}
+          example: {erro: Projeto não encontrado.}
+    PaginaInexistente:
+      description: Página além da última.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erro"}
+          example: {erro: "Página inexistente: a última é a 1."}
+    Conflito:
+      description: Valor duplicado ou registro em uso por outro.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ErroValidacao"}
+          examples:
+            duplicado:
+              summary: Valor duplicado
+              value: {erro: Já existe um projeto com este título., campos: {titulo: Já existe um projeto com este título.}}
+            emUso:
+              summary: Registro em uso
+              value: {erro: A categoria possui 6 membro(s). Mova-os para outra categoria antes de removê-la.}
+    DadosInvalidos:
+      description: Dados inválidos. `campos` traz a mensagem de cada campo com problema.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ErroValidacao"}
+          example:
+            erro: Dados inválidos.
+            campos:
+              titulo: Campo obrigatório.
+              ano_fim: O ano de término não pode ser anterior ao de início.
+              modalidade: "Valor inválido. Use um de: PIBIC, PIBITI, TCC, EXTENSAO, OUTRO."
+    ErroInterno:
+      description: Erro inesperado (sem detalhes técnicos).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erro"}
+          example: {erro: Erro interno do servidor. Tente novamente mais tarde.}
+    UsuarioCriado:
+      description: Conta criada.
+      headers: {Location: {$ref: "#/components/headers/Location"}}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Usuario"}
+
+  schemas:
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro: {type: string}
+    ErroValidacao:
+      type: object
+      required: [erro]
+      properties:
+        erro: {type: string}
+        campos:
+          type: object
+          additionalProperties: {type: string}
+          description: Campo -> mensagem. A chave "_" indica um problema geral.
+    Pagina:
+      type: object
+      properties:
+        count: {type: integer, description: Total de registros (todas as páginas)., example: 23}
+        page: {type: integer, example: 2}
+        page_size: {type: integer, example: 10}
+        total_pages: {type: integer, example: 3}
+        next: {type: string, nullable: true, example: "https://gptcode-api.vercel.app/api/v1/membros?page=3"}
+        previous: {type: string, nullable: true, example: "https://gptcode-api.vercel.app/api/v1/membros?page=1"}
+    PaginaUsuarios:
+      allOf:
+        - {$ref: "#/components/schemas/Pagina"}
+        - {type: object, properties: {results: {type: array, items: {$ref: "#/components/schemas/Usuario"}}}}
+    PaginaCategorias:
+      allOf:
+        - {$ref: "#/components/schemas/Pagina"}
+        - {type: object, properties: {results: {type: array, items: {$ref: "#/components/schemas/Categoria"}}}}
+    PaginaMembros:
+      allOf:
+        - {$ref: "#/components/schemas/Pagina"}
+        - {type: object, properties: {results: {type: array, items: {$ref: "#/components/schemas/Membro"}}}}
+    PaginaProjetos:
+      allOf:
+        - {$ref: "#/components/schemas/Pagina"}
+        - {type: object, properties: {results: {type: array, items: {$ref: "#/components/schemas/Projeto"}}}}
+    PaginaPublicacoes:
+      allOf:
+        - {$ref: "#/components/schemas/Pagina"}
+        - {type: object, properties: {results: {type: array, items: {$ref: "#/components/schemas/Publicacao"}}}}
+    PaginaContatos:
+      allOf:
+        - {$ref: "#/components/schemas/Pagina"}
+        - {type: object, properties: {results: {type: array, items: {$ref: "#/components/schemas/Contato"}}}}
+    PaginaMensagens:
+      allOf:
+        - {$ref: "#/components/schemas/Pagina"}
+        - {type: object, properties: {results: {type: array, items: {$ref: "#/components/schemas/Mensagem"}}}}
+
+    Modalidade:
+      type: string
+      enum: [PIBIC, PIBITI, TCC, EXTENSAO, OUTRO]
+      description: Aceita também "PTCC/TCC", "Extensão" e "Outros".
+    StatusProjeto:
+      type: string
+      enum: [em_andamento, concluido, suspenso]
+    TipoPublicacao:
+      type: string
+      enum: [artigo, anais, capitulo, livro, resumo, dissertacao, tese, relatorio, outro]
+    TipoContato:
+      type: string
+      enum: [email, telefone, endereco, rede_social, site, outro]
+
+    Usuario:
+      type: object
+      properties:
+        id: {type: integer, example: 2}
+        nome: {type: string, example: Editor GPTcode}
+        email: {type: string, format: email, example: editor@ifb.edu.br}
+        perfil: {type: string, enum: [admin, editor]}
+        perfil_rotulo: {type: string, example: Editor}
+        ativo: {type: boolean}
+        criado_em: {type: string, format: date-time}
+        ultimo_acesso_em: {type: string, format: date-time, nullable: true}
+    UsuarioEntrada:
+      type: object
+      required: [nome, email, senha]
+      properties:
+        nome: {type: string, minLength: 3, maxLength: 120}
+        email: {type: string, format: email}
+        perfil: {type: string, enum: [admin, editor], default: editor}
+        ativo: {type: boolean, default: true}
+        senha: {type: string, format: password, minLength: 8, maxLength: 128,
+                description: "Ao menos 8 caracteres, com letras e números, diferente do e-mail."}
+
+    CategoriaEntrada:
+      type: object
+      required: [titulo]
+      properties:
+        titulo: {type: string, maxLength: 80, description: Único (sem diferenciar maiúsculas).}
+        slug: {type: string, pattern: "^[a-z][a-z0-9-]*$", description: Opcional; gerado a partir do título.}
+        mensagem_vazia: {type: string, maxLength: 120, default: Nenhum membro por enquanto}
+        ordem_exibicao: {type: integer, minimum: 0, description: "Sem ele, a categoria vai para o fim da lista."}
+    Categoria:
+      allOf:
+        - {$ref: "#/components/schemas/CategoriaEntrada"}
+        - type: object
+          properties:
+            id: {type: integer}
+            total_membros: {type: integer}
+      example: {id: 1, slug: professores, titulo: Professores Pesquisadores, mensagem_vazia: Nenhum membro por enquanto,
+                ordem_exibicao: 0, total_membros: 4}
+
+    MembroEntrada:
+      type: object
+      required: [categoria_id, nome]
+      properties:
+        categoria_id: {type: integer, description: Categoria existente.}
+        nome: {type: string, minLength: 3, maxLength: 120}
+        funcao: {type: string, maxLength: 80, nullable: true}
+        email: {type: string, format: email, nullable: true, description: Único. Não aparece para usuários anônimos.}
+        github_url: {type: string, nullable: true, description: "Usuário (davirfb) ou https://github.com/<usuario>."}
+        lattes_url: {type: string, nullable: true, description: URL do currículo Lattes (domínio cnpq.br) ou o ID de 16 dígitos.}
+        descricao: {type: string, maxLength: 800, nullable: true}
+        foto: {type: string, format: uri, nullable: true, description: Endereço http(s) da foto.}
+        tags:
+          type: array
+          maxItems: 10
+          items: {type: string, maxLength: 40}
+          description: Também aceita texto separado por vírgulas. Duplicatas são ignoradas.
+        ativo: {type: boolean, default: true, description: "false oculta o membro no site."}
+        ordem_exibicao: {type: integer, minimum: 0}
+    Membro:
+      type: object
+      properties:
+        id: {type: integer}
+        nome: {type: string}
+        funcao: {type: string, nullable: true}
+        email: {type: string, nullable: true, description: Só para usuários autenticados.}
+        github_url: {type: string, nullable: true}
+        lattes_url: {type: string, nullable: true}
+        descricao: {type: string, nullable: true}
+        foto: {type: string, nullable: true}
+        ativo: {type: boolean}
+        ordem_exibicao: {type: integer}
+        categoria_id: {type: integer}
+        categoria:
+          type: object
+          properties:
+            id: {type: integer}
+            slug: {type: string}
+            titulo: {type: string}
+        tags: {type: array, items: {type: string}}
+        criado_em: {type: string, format: date-time}
+        atualizado_em: {type: string, format: date-time}
+      example:
+        id: 1
+        nome: Prof. Dr. Dauster Souza Pereira
+        funcao: Coordenador
+        github_url: null
+        lattes_url: null
+        descricao: Doutor em Informática na Educação pela UFRGS, professor do IFB.
+        foto: https://gptcode-ifb.onrender.com/static/imagens/equipe/professores/Dauster.jpeg
+        ativo: true
+        ordem_exibicao: 0
+        categoria_id: 1
+        categoria: {id: 1, slug: professores, titulo: Professores Pesquisadores}
+        tags: [Informática na Educação, Jogos]
+        criado_em: "2026-09-28T16:15:10+00:00"
+        atualizado_em: "2026-11-03T14:44:14+00:00"
+
+    ParticipanteEntrada:
+      description: 'Um membro (`membro_id`) ou uma pessoa externa (`nome`). Também aceita só o nome em texto. Nomes iguais
+        aos da equipe são vinculados ao membro automaticamente.'
+      oneOf:
+        - type: object
+          properties:
+            membro_id: {type: integer}
+            nome: {type: string, minLength: 3, maxLength: 120}
+            papel: {type: string, enum: [estudante, coorientador, colaborador], default: estudante}
+        - type: string
+    ProjetoEntrada:
+      type: object
+      required: [titulo, modalidade]
+      properties:
+        titulo: {type: string, minLength: 5, maxLength: 200, description: Único (sem diferenciar maiúsculas).}
+        modalidade: {$ref: "#/components/schemas/Modalidade"}
+        status: {allOf: [{$ref: "#/components/schemas/StatusProjeto"}], default: em_andamento,
+                 description: "concluido exige ano_fim."}
+        ano_inicio: {type: integer, minimum: 2000, maximum: 2100, nullable: true}
+        ano_fim: {type: integer, minimum: 2000, maximum: 2100, nullable: true,
+                  description: Exige ano_inicio e não pode ser menor que ele.}
+        descricao: {type: string, maxLength: 3000, nullable: true}
+        orientador_id: {type: integer, nullable: true, description: Membro existente.}
+        participantes:
+          type: array
+          maxItems: 20
+          items: {$ref: "#/components/schemas/ParticipanteEntrada"}
+        ordem_exibicao: {type: integer, minimum: 0}
+    Projeto:
+      type: object
+      properties:
+        id: {type: integer}
+        titulo: {type: string}
+        modalidade: {$ref: "#/components/schemas/Modalidade"}
+        modalidade_rotulo: {type: string}
+        status: {$ref: "#/components/schemas/StatusProjeto"}
+        status_rotulo: {type: string}
+        ano_inicio: {type: integer, nullable: true}
+        ano_fim: {type: integer, nullable: true}
+        periodo: {type: string, nullable: true}
+        rotulo: {type: string}
+        descricao: {type: string, nullable: true}
+        orientador_id: {type: integer, nullable: true}
+        orientador:
+          type: object
+          nullable: true
+          properties:
+            id: {type: integer}
+            nome: {type: string}
+        participantes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer}
+              membro_id: {type: integer, nullable: true}
+              nome: {type: string}
+              papel: {type: string}
+        ordem_exibicao: {type: integer}
+        criado_em: {type: string, format: date-time}
+        atualizado_em: {type: string, format: date-time}
+      example:
+        id: 2
+        titulo: Game Based Learning (GBL) para o ensino de estrutura de dados
+        modalidade: PIBITI
+        modalidade_rotulo: PIBITI
+        status: em_andamento
+        status_rotulo: Em andamento
+        ano_inicio: 2025
+        ano_fim: 2026
+        periodo: 2025/2026
+        rotulo: PIBITI 2025/2026
+        descricao: null
+        orientador_id: 1
+        orientador: {id: 1, nome: Prof. Dr. Dauster Souza Pereira}
+        participantes:
+          - {id: 2, membro_id: 14, nome: Mayara Vieira Martins Santos, papel: estudante}
+        ordem_exibicao: 1
+        criado_em: "2026-09-28T16:15:10+00:00"
+        atualizado_em: "2026-11-03T14:44:14+00:00"
+
+    AutorEntrada:
+      description: Objeto com o nome como aparece na citação (e o membro, se for da equipe) ou só o nome em texto.
+      oneOf:
+        - type: object
+          required: [nome]
+          properties:
+            nome: {type: string, minLength: 2, maxLength: 150}
+            membro_id: {type: integer, nullable: true}
+        - type: string
+    PublicacaoEntrada:
+      type: object
+      required: [titulo, ano, autores]
+      properties:
+        titulo: {type: string, minLength: 5, maxLength: 300, description: O par título + ano é único.}
+        ano: {type: integer, minimum: 1950, description: Até o ano seguinte ao atual.}
+        tipo: {allOf: [{$ref: "#/components/schemas/TipoPublicacao"}], default: artigo}
+        autores:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: {$ref: "#/components/schemas/AutorEntrada"}
+          description: Na ordem da citação.
+        veiculo: {type: string, maxLength: 300, nullable: true, description: "Revista, evento ou editora."}
+        doi: {type: string, nullable: true, description: "Único. 10.xxxx/... ou https://doi.org/10.xxxx/..."}
+        url: {type: string, format: uri, nullable: true}
+        projeto_id: {type: integer, nullable: true}
+        ordem_exibicao: {type: integer, minimum: 0}
+    Publicacao:
+      type: object
+      properties:
+        id: {type: integer}
+        titulo: {type: string}
+        ano: {type: integer}
+        tipo: {$ref: "#/components/schemas/TipoPublicacao"}
+        tipo_rotulo: {type: string}
+        veiculo: {type: string, nullable: true}
+        doi: {type: string, nullable: true}
+        doi_url: {type: string, nullable: true}
+        url: {type: string, nullable: true}
+        link: {type: string, nullable: true, description: doi_url ou url.}
+        projeto_id: {type: integer, nullable: true}
+        projeto:
+          type: object
+          nullable: true
+          properties:
+            id: {type: integer}
+            titulo: {type: string}
+        autores:
+          type: array
+          items:
+            type: object
+            properties:
+              ordem: {type: integer}
+              nome_citacao: {type: string}
+              membro_id: {type: integer, nullable: true}
+        autores_texto: {type: string}
+        ordem_exibicao: {type: integer}
+        criado_em: {type: string, format: date-time}
+        atualizado_em: {type: string, format: date-time}
+      example:
+        id: 11
+        titulo: Gamificação no ensino de estruturas de dados
+        ano: 2026
+        tipo: anais
+        tipo_rotulo: Trabalho em anais
+        veiculo: Anais do SBIE 2026
+        doi: 10.5753/sbie.2026.1234
+        doi_url: https://doi.org/10.5753/sbie.2026.1234
+        url: null
+        link: https://doi.org/10.5753/sbie.2026.1234
+        projeto_id: 2
+        projeto: {id: 2, titulo: Game Based Learning (GBL) para o ensino de estrutura de dados}
+        autores:
+          - {ordem: 1, nome_citacao: "PEREIRA, Dauster S.", membro_id: 1}
+          - {ordem: 2, nome_citacao: "SANTOS, Mayara V. M.", membro_id: null}
+        autores_texto: "PEREIRA, Dauster S.; SANTOS, Mayara V. M."
+        ordem_exibicao: 10
+        criado_em: "2026-11-23T18:00:00+00:00"
+        atualizado_em: "2026-11-23T18:00:00+00:00"
+
+    ContatoEntrada:
+      type: object
+      required: [tipo, titulo, valor]
+      properties:
+        tipo: {$ref: "#/components/schemas/TipoContato"}
+        titulo: {type: string, maxLength: 60}
+        valor: {type: string, maxLength: 300, description: "Para o tipo email, um e-mail válido. O par tipo + valor é único."}
+        subtitulo: {type: string, maxLength: 120, nullable: true}
+        link: {type: string, nullable: true, description: "http(s)://, mailto: ou tel:."}
+        icone: {type: string, pattern: "^bi-[a-z0-9-]+$", description: Classe do Bootstrap Icons. O padrão depende do tipo.}
+        ordem_exibicao: {type: integer, minimum: 0}
+    Contato:
+      allOf:
+        - {$ref: "#/components/schemas/ContatoEntrada"}
+        - type: object
+          properties:
+            id: {type: integer}
+            tipo_rotulo: {type: string}
+            atualizado_em: {type: string, format: date-time}
+
+    MensagemEntrada:
+      type: object
+      required: [nome_remetente, email_remetente, mensagem]
+      properties:
+        nome_remetente: {type: string, minLength: 2, maxLength: 120}
+        email_remetente: {type: string, format: email}
+        assunto: {type: string, maxLength: 150, nullable: true}
+        mensagem: {type: string, minLength: 10, maxLength: 5000}
+    Mensagem:
+      allOf:
+        - {$ref: "#/components/schemas/MensagemEntrada"}
+        - type: object
+          properties:
+            id: {type: integer}
+            lida: {type: boolean}
+            recebida_em: {type: string, format: date-time}
