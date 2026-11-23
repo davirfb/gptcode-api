@@ -520,7 +520,8 @@ def atualizar_membro(conn, membro_id: int, dados: dict, usuario_id: int | None =
              validado["lattes_url"], validado["descricao"], validado["foto"], validado["ativo"], ordem, usuario_id,
              membro_id),
         )
-        _salvar_tags(conn, membro_id, validado["tags"])
+        if not parcial or "tags" in dados:  # PATCH sem a lista não recria os vínculos
+            _salvar_tags(conn, membro_id, validado["tags"])
     return obter_membro(conn, membro_id)
 
 
@@ -722,7 +723,8 @@ def atualizar_projeto(conn, projeto_id: int, dados: dict, usuario_id: int | None
             (validado["titulo"], validado["modalidade"], validado["status"], validado["ano_inicio"], validado["ano_fim"],
              validado["descricao"], validado["orientador_id"], ordem, usuario_id, projeto_id),
         )
-        _salvar_participantes(conn, projeto_id, participantes)
+        if not parcial or "participantes" in dados:  # PATCH sem a lista mantém os ids dos participantes
+            _salvar_participantes(conn, projeto_id, participantes)
     return obter_projeto(conn, projeto_id)
 
 
@@ -857,7 +859,8 @@ def atualizar_publicacao(conn, publicacao_id: int, dados: dict, usuario_id: int 
             (validado["titulo"], validado["ano"], validado["tipo"], validado["veiculo"], validado["doi"], validado["url"],
              validado["projeto_id"], ordem, usuario_id, publicacao_id),
         )
-        _salvar_autores(conn, publicacao_id, validado["autores"])
+        if not parcial or "autores" in dados:
+            _salvar_autores(conn, publicacao_id, validado["autores"])
     return obter_publicacao(conn, publicacao_id)
 
 
