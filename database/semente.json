@@ -1,0 +1,1303 @@
+{
+ "categoria_membro": [
+  {
+   "id": 1,
+   "slug": "professores",
+   "titulo": "Professores Pesquisadores",
+   "mensagem_vazia": "Nenhum membro por enquanto",
+   "ordem_exibicao": 0
+  },
+  {
+   "id": 2,
+   "slug": "graduacao",
+   "titulo": "Alunos de Graduação",
+   "mensagem_vazia": "Nenhum membro por enquanto",
+   "ordem_exibicao": 1
+  },
+  {
+   "id": 3,
+   "slug": "tecnico",
+   "titulo": "Alunos Técnicos",
+   "mensagem_vazia": "Nenhum membro por enquanto",
+   "ordem_exibicao": 2
+  },
+  {
+   "id": 4,
+   "slug": "externos",
+   "titulo": "Ex-Alunos do IFB e/ou Colaboradores Externos",
+   "mensagem_vazia": "Nenhum membro por enquanto",
+   "ordem_exibicao": 3
+  }
+ ],
+ "membro": [
+  {
+   "id": 1,
+   "categoria_id": 1,
+   "nome": "Prof. Dr. Dauster Souza Pereira",
+   "funcao": "Coordenador",
+   "email": null,
+   "github_url": null,
+   "lattes_url": null,
+   "descricao": "Doutor em Informática na Educação pela UFRGS, professor do IFB e apaixonado por tecnologia.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/professores/Dauster.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 0,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 2,
+   "categoria_id": 1,
+   "nome": "Prof. Me. Fernando Wagner Brito Hortencio Filho",
+   "funcao": "Professor Pesquisador",
+   "email": null,
+   "github_url": null,
+   "lattes_url": null,
+   "descricao": "Mestre em Ciência da Computação com expertise em desenvolvimento de software, arquitetura de sistemas e metodologias ágeis. Professor dedicado à formação de novos talentos em tecnologia.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/professores/Fernando%20Wagner.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 1,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 3,
+   "categoria_id": 1,
+   "nome": "Profa. Dra. Sylvana Karla da Silva de Lemos Santos",
+   "funcao": "Professora Pesquisadora",
+   "email": null,
+   "github_url": null,
+   "lattes_url": null,
+   "descricao": "Doutora em Ciência da Computação com especialização em inteligência artificial, machine learning e análise de dados. Pesquisadora ativa em tecnologias emergentes e inovação educacional.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/semente/team/12328ec2eefa41fe974aa1f52663779f.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 2,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 4,
+   "categoria_id": 2,
+   "nome": "Gabriel Azevedo Marques",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/SkyWallker616",
+   "lattes_url": null,
+   "descricao": "Formado em Técnico em Desenvolvimento de Sistemas pelo IFB. Cursa Tecnologia em Sistemas para Internet (TSI) pelo IFB e Ciência da Computação pela Universidade Estácio.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/gabriel.azevedo.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 0,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 5,
+   "categoria_id": 2,
+   "nome": "Davi Rocha Fortes Bezerra",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/davirfb",
+   "lattes_url": null,
+   "descricao": "Estudante do IFB no curso de Tecnólogo em Sistemas para Internet (TSI). Apaixonado por desenvolvimento web e tecnologias emergentes, com interesse em front-end e experiência do usuário.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Davi.png",
+   "ativo": true,
+   "ordem_exibicao": 1,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 6,
+   "categoria_id": 2,
+   "nome": "Alice Alves da Gama",
+   "funcao": "Aluna de Graduação",
+   "email": null,
+   "github_url": "https://github.com/AliceAlvesG",
+   "lattes_url": null,
+   "descricao": "Estudante dedicada com interesse em desenvolvimento de software e tecnologias emergentes. Focada em aprender novas linguagens de programação e metodologias de desenvolvimento.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Alice%20Alves%20da%20Gama.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 2,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 7,
+   "categoria_id": 2,
+   "nome": "Luidy Baldez de Melo",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/lBALDEZl",
+   "lattes_url": null,
+   "descricao": "Estudante com paixão por tecnologia e inovação. Interessado em desenvolvimento de sistemas e soluções computacionais que impactem positivamente a sociedade.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Luidy%20Baldez.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 3,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 8,
+   "categoria_id": 2,
+   "nome": "Davi Campos Parente",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/DaviParente10",
+   "lattes_url": null,
+   "descricao": "Estudante entusiasta da área de computação, com foco em desenvolvimento de software e pesquisa em tecnologias computacionais avançadas.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Davi%20Campos%20Parente.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 4,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 9,
+   "categoria_id": 2,
+   "nome": "Eduardo Rodrigues Estrela",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/EduardoStarZ",
+   "lattes_url": null,
+   "descricao": "Estudante comprometido com a excelência acadêmica.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Eduardo%20Rodrigues%20Estrela.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 5,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 10,
+   "categoria_id": 2,
+   "nome": "Gabriel Gonçalves dos Santos Silva",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/Gabriel25484",
+   "lattes_url": null,
+   "descricao": "Estudante dedicado com interesse em desenvolvimento full-stack e arquitetura de software. Busca sempre aprender novas tecnologias e aplicá-las em projetos práticos.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Gabriel%20Gon%C3%A7alves%20dos%20Santos%20Silva.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 6,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 11,
+   "categoria_id": 2,
+   "nome": "Ivanilson Paixão Cirqueira",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/ivanilsonstfler",
+   "lattes_url": null,
+   "descricao": "Estudante apaixonado por tecnologia e inovação, com foco em desenvolvimento de aplicações web e mobile. Interessado em UX/UI e experiência do usuário.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Ivanilson%20Paix%C3%A3o%20Cirqueira.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 7,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 12,
+   "categoria_id": 2,
+   "nome": "Leandro Souza Rocha",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/Leandrorocha17",
+   "lattes_url": null,
+   "descricao": "Estudante com interesse em segurança da informação e desenvolvimento de sistemas seguros. Busca contribuir para a criação de soluções tecnológicas robustas.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Leandro%20Souza%20Rocha.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 8,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 13,
+   "categoria_id": 2,
+   "nome": "Mateus Nascimento Aires",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/mateuaires",
+   "lattes_url": null,
+   "descricao": "Estudante entusiasta da programação e desenvolvimento de software, com interesse especial em algoritmos e estruturas de dados. Sempre buscando otimizar soluções.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Mateus%20Nascimento%20Aires.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 9,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 14,
+   "categoria_id": 2,
+   "nome": "Mayara Vieira Martins Santos",
+   "funcao": "Aluna de Graduação",
+   "email": null,
+   "github_url": "https://github.com/MayaraVieiraa",
+   "lattes_url": null,
+   "descricao": "Estudante dedicada com interesse em análise de dados e business intelligence. Focada em transformar dados em insights valiosos para a tomada de decisões.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Mayara%20Vieira%20Martins%20Santos.png",
+   "ativo": true,
+   "ordem_exibicao": 10,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 15,
+   "categoria_id": 2,
+   "nome": "Sávio Vinícius de Sousa",
+   "funcao": "Aluno de Graduação",
+   "email": null,
+   "github_url": "https://github.com/savifb",
+   "lattes_url": null,
+   "descricao": "Estudante com paixão por desenvolvimento back-end e arquitetura de sistemas. Interessado em criar soluções escaláveis e eficientes para problemas complexos.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/S%C3%A1vio%20Vin%C3%ADcius%20de%20Sousa.jpg",
+   "ativo": true,
+   "ordem_exibicao": 11,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 16,
+   "categoria_id": 2,
+   "nome": "Vitória Santana Silva",
+   "funcao": "Aluna de Graduação",
+   "email": null,
+   "github_url": "https://github.com/VII-Z",
+   "lattes_url": null,
+   "descricao": "Estudante com interesse em desenvolvimento front-end e design de interfaces. Focada em criar experiências digitais intuitivas e acessíveis para todos os usuários.",
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/graduacao/Vit%C3%B3ria%20Santana%20Silva.jpg",
+   "ativo": true,
+   "ordem_exibicao": 12,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 17,
+   "categoria_id": 4,
+   "nome": "Andersen Gonzaga Facundo",
+   "funcao": null,
+   "email": null,
+   "github_url": "https://github.com/andersengf",
+   "lattes_url": null,
+   "descricao": null,
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/ExAlunos%20do%20IFB%20e%20ou%20Colaboradores%20Externos/Andersen%20Gonzaga%20Facundo.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 0,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 18,
+   "categoria_id": 4,
+   "nome": "Anderson de Castro Gomes",
+   "funcao": null,
+   "email": null,
+   "github_url": "https://github.com/AndersonCastroGomes",
+   "lattes_url": null,
+   "descricao": null,
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/ExAlunos%20do%20IFB%20e%20ou%20Colaboradores%20Externos/Anderson%20de%20Castro%20Gomes.png",
+   "ativo": true,
+   "ordem_exibicao": 1,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 19,
+   "categoria_id": 4,
+   "nome": "Edilson Nery Barbosa",
+   "funcao": null,
+   "email": null,
+   "github_url": "https://github.com/edilsonnerybarbosa",
+   "lattes_url": null,
+   "descricao": null,
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/ExAlunos%20do%20IFB%20e%20ou%20Colaboradores%20Externos/Edilson%20Nery%20Barbosa.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 2,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 20,
+   "categoria_id": 4,
+   "nome": "Fernando Fábio Inocêncio Cavalcante",
+   "funcao": null,
+   "email": null,
+   "github_url": "https://github.com/FernandoFIC",
+   "lattes_url": null,
+   "descricao": null,
+   "foto": "https://gptcode-ifb.onrender.com/static/imagens/equipe/alunos/ExAlunos%20do%20IFB%20e%20ou%20Colaboradores%20Externos/Fernando%20F%C3%A1bio%20Inoc%C3%AAncio%20Cavalcante.jpeg",
+   "ativo": true,
+   "ordem_exibicao": 3,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  }
+ ],
+ "tag": [
+  {
+   "id": 1,
+   "nome": "Educação"
+  },
+  {
+   "id": 2,
+   "nome": "Tecnologia"
+  },
+  {
+   "id": 3,
+   "nome": "Pesquisa"
+  },
+  {
+   "id": 4,
+   "nome": "Desenvolvimento"
+  },
+  {
+   "id": 5,
+   "nome": "Arquitetura"
+  },
+  {
+   "id": 6,
+   "nome": "Metodologias Ágeis"
+  },
+  {
+   "id": 7,
+   "nome": "IA"
+  },
+  {
+   "id": 8,
+   "nome": "Machine Learning"
+  },
+  {
+   "id": 9,
+   "nome": "Análise de Dados"
+  },
+  {
+   "id": 10,
+   "nome": "Python"
+  },
+  {
+   "id": 11,
+   "nome": "Desenvolvimento Web"
+  },
+  {
+   "id": 12,
+   "nome": "Front-end"
+  },
+  {
+   "id": 15,
+   "nome": "UX/UI"
+  },
+  {
+   "id": 16,
+   "nome": "Programação"
+  },
+  {
+   "id": 19,
+   "nome": "Sistemas"
+  },
+  {
+   "id": 20,
+   "nome": "Inovação"
+  },
+  {
+   "id": 22,
+   "nome": "Software"
+  },
+  {
+   "id": 24,
+   "nome": "Computação"
+  },
+  {
+   "id": 28,
+   "nome": "Full-stack"
+  },
+  {
+   "id": 31,
+   "nome": "Web"
+  },
+  {
+   "id": 32,
+   "nome": "Mobile"
+  },
+  {
+   "id": 34,
+   "nome": "Segurança"
+  },
+  {
+   "id": 37,
+   "nome": "Algoritmos"
+  },
+  {
+   "id": 38,
+   "nome": "Estruturas"
+  },
+  {
+   "id": 39,
+   "nome": "Otimização"
+  },
+  {
+   "id": 40,
+   "nome": "Dados"
+  },
+  {
+   "id": 41,
+   "nome": "BI"
+  },
+  {
+   "id": 42,
+   "nome": "Analytics"
+  },
+  {
+   "id": 43,
+   "nome": "Backend"
+  },
+  {
+   "id": 45,
+   "nome": "Escalabilidade"
+  },
+  {
+   "id": 46,
+   "nome": "Frontend"
+  },
+  {
+   "id": 47,
+   "nome": "Design"
+  },
+  {
+   "id": 48,
+   "nome": "Acessibilidade"
+  }
+ ],
+ "membro_tag": [
+  {
+   "membro_id": 1,
+   "tag_id": 1,
+   "ordem": 0
+  },
+  {
+   "membro_id": 1,
+   "tag_id": 2,
+   "ordem": 1
+  },
+  {
+   "membro_id": 1,
+   "tag_id": 3,
+   "ordem": 2
+  },
+  {
+   "membro_id": 2,
+   "tag_id": 4,
+   "ordem": 0
+  },
+  {
+   "membro_id": 2,
+   "tag_id": 5,
+   "ordem": 1
+  },
+  {
+   "membro_id": 2,
+   "tag_id": 6,
+   "ordem": 2
+  },
+  {
+   "membro_id": 3,
+   "tag_id": 7,
+   "ordem": 0
+  },
+  {
+   "membro_id": 3,
+   "tag_id": 8,
+   "ordem": 1
+  },
+  {
+   "membro_id": 3,
+   "tag_id": 9,
+   "ordem": 2
+  },
+  {
+   "membro_id": 4,
+   "tag_id": 10,
+   "ordem": 0
+  },
+  {
+   "membro_id": 4,
+   "tag_id": 11,
+   "ordem": 1
+  },
+  {
+   "membro_id": 4,
+   "tag_id": 12,
+   "ordem": 2
+  },
+  {
+   "membro_id": 5,
+   "tag_id": 11,
+   "ordem": 0
+  },
+  {
+   "membro_id": 5,
+   "tag_id": 12,
+   "ordem": 1
+  },
+  {
+   "membro_id": 5,
+   "tag_id": 15,
+   "ordem": 2
+  },
+  {
+   "membro_id": 6,
+   "tag_id": 2,
+   "ordem": 2
+  },
+  {
+   "membro_id": 6,
+   "tag_id": 4,
+   "ordem": 1
+  },
+  {
+   "membro_id": 6,
+   "tag_id": 16,
+   "ordem": 0
+  },
+  {
+   "membro_id": 7,
+   "tag_id": 2,
+   "ordem": 2
+  },
+  {
+   "membro_id": 7,
+   "tag_id": 19,
+   "ordem": 0
+  },
+  {
+   "membro_id": 7,
+   "tag_id": 20,
+   "ordem": 1
+  },
+  {
+   "membro_id": 8,
+   "tag_id": 3,
+   "ordem": 1
+  },
+  {
+   "membro_id": 8,
+   "tag_id": 22,
+   "ordem": 0
+  },
+  {
+   "membro_id": 8,
+   "tag_id": 24,
+   "ordem": 2
+  },
+  {
+   "membro_id": 9,
+   "tag_id": 3,
+   "ordem": 2
+  },
+  {
+   "membro_id": 9,
+   "tag_id": 7,
+   "ordem": 0
+  },
+  {
+   "membro_id": 9,
+   "tag_id": 8,
+   "ordem": 1
+  },
+  {
+   "membro_id": 10,
+   "tag_id": 4,
+   "ordem": 2
+  },
+  {
+   "membro_id": 10,
+   "tag_id": 5,
+   "ordem": 1
+  },
+  {
+   "membro_id": 10,
+   "tag_id": 28,
+   "ordem": 0
+  },
+  {
+   "membro_id": 11,
+   "tag_id": 15,
+   "ordem": 2
+  },
+  {
+   "membro_id": 11,
+   "tag_id": 31,
+   "ordem": 0
+  },
+  {
+   "membro_id": 11,
+   "tag_id": 32,
+   "ordem": 1
+  },
+  {
+   "membro_id": 12,
+   "tag_id": 4,
+   "ordem": 2
+  },
+  {
+   "membro_id": 12,
+   "tag_id": 19,
+   "ordem": 1
+  },
+  {
+   "membro_id": 12,
+   "tag_id": 34,
+   "ordem": 0
+  },
+  {
+   "membro_id": 13,
+   "tag_id": 37,
+   "ordem": 0
+  },
+  {
+   "membro_id": 13,
+   "tag_id": 38,
+   "ordem": 1
+  },
+  {
+   "membro_id": 13,
+   "tag_id": 39,
+   "ordem": 2
+  },
+  {
+   "membro_id": 14,
+   "tag_id": 40,
+   "ordem": 0
+  },
+  {
+   "membro_id": 14,
+   "tag_id": 41,
+   "ordem": 1
+  },
+  {
+   "membro_id": 14,
+   "tag_id": 42,
+   "ordem": 2
+  },
+  {
+   "membro_id": 15,
+   "tag_id": 5,
+   "ordem": 1
+  },
+  {
+   "membro_id": 15,
+   "tag_id": 43,
+   "ordem": 0
+  },
+  {
+   "membro_id": 15,
+   "tag_id": 45,
+   "ordem": 2
+  },
+  {
+   "membro_id": 16,
+   "tag_id": 46,
+   "ordem": 0
+  },
+  {
+   "membro_id": 16,
+   "tag_id": 47,
+   "ordem": 1
+  },
+  {
+   "membro_id": 16,
+   "tag_id": 48,
+   "ordem": 2
+  }
+ ],
+ "projeto": [
+  {
+   "id": 1,
+   "titulo": "Desenvolvimento de um Sistema Web para Avaliação Periódica de Curso de Graduação no IFB - Campus Brasília",
+   "modalidade": "PIBIC",
+   "status": "em_andamento",
+   "ano_inicio": 2025,
+   "ano_fim": 2026,
+   "descricao": "Algo sobre esse projeto",
+   "orientador_id": 1,
+   "ordem_exibicao": 0,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 2,
+   "titulo": "Game Based Learning (GBL) para o ensino de estrutura de dados: impactos na aprendizagem e engajamento",
+   "modalidade": "PIBITI",
+   "status": "em_andamento",
+   "ano_inicio": 2025,
+   "ano_fim": 2026,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 1,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 3,
+   "titulo": "Dashboard de Autoavaliação Institucional: uma ferramenta para a gestão e transparência dos dados da CPA do IFB",
+   "modalidade": "TCC",
+   "status": "em_andamento",
+   "ano_inicio": null,
+   "ano_fim": null,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 2,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 4,
+   "titulo": "Realidade Aumentada e Tabagismo",
+   "modalidade": "TCC",
+   "status": "em_andamento",
+   "ano_inicio": null,
+   "ano_fim": null,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 3,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 5,
+   "titulo": "Análise de Sentimentos no Reddit: mensurando a opinião pública sobre temas governamentais",
+   "modalidade": "TCC",
+   "status": "em_andamento",
+   "ano_inicio": null,
+   "ano_fim": null,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 4,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 6,
+   "titulo": "Plataforma de Agendamento Online para Trilhas no Cerrado",
+   "modalidade": "TCC",
+   "status": "em_andamento",
+   "ano_inicio": null,
+   "ano_fim": null,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 5,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 7,
+   "titulo": "Realidade Aumentada no Ensino de Informática Básica: prototipagem criativa com design thinking",
+   "modalidade": "TCC",
+   "status": "em_andamento",
+   "ano_inicio": null,
+   "ano_fim": null,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 6,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 8,
+   "titulo": "Impactos Ambientais da IA Generativa: análise de relatórios ESG de big techs e proposta de indicadores transparentes",
+   "modalidade": "TCC",
+   "status": "em_andamento",
+   "ano_inicio": null,
+   "ano_fim": null,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 7,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 9,
+   "titulo": "Desenvolvimento do Site GPTCode",
+   "modalidade": "OUTRO",
+   "status": "em_andamento",
+   "ano_inicio": null,
+   "ano_fim": null,
+   "descricao": null,
+   "orientador_id": 1,
+   "ordem_exibicao": 8,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  }
+ ],
+ "projeto_participante": [
+  {
+   "id": 1,
+   "projeto_id": 1,
+   "membro_id": 5,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 2,
+   "projeto_id": 2,
+   "membro_id": 14,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 3,
+   "projeto_id": 3,
+   "membro_id": 8,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 4,
+   "projeto_id": 3,
+   "membro_id": 11,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 1
+  },
+  {
+   "id": 5,
+   "projeto_id": 4,
+   "membro_id": null,
+   "nome_externo": "Luiz Fernando de Souza Dobbin",
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 6,
+   "projeto_id": 5,
+   "membro_id": 15,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 7,
+   "projeto_id": 6,
+   "membro_id": 12,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 8,
+   "projeto_id": 6,
+   "membro_id": null,
+   "nome_externo": "Gabriel G. S. Silva",
+   "papel": "estudante",
+   "ordem": 1
+  },
+  {
+   "id": 9,
+   "projeto_id": 7,
+   "membro_id": 6,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 10,
+   "projeto_id": 7,
+   "membro_id": 7,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 1
+  },
+  {
+   "id": 11,
+   "projeto_id": 8,
+   "membro_id": 13,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 12,
+   "projeto_id": 9,
+   "membro_id": 5,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 0
+  },
+  {
+   "id": 13,
+   "projeto_id": 9,
+   "membro_id": 4,
+   "nome_externo": null,
+   "papel": "estudante",
+   "ordem": 1
+  }
+ ],
+ "publicacao": [
+  {
+   "id": 1,
+   "titulo": "Uma análise de satisfação do uso de hipermídias em um aplicativo para dispositivo móvel de educação em saúde",
+   "ano": 2023,
+   "tipo": "artigo",
+   "veiculo": "REVISTA IBEROAMERICANA DE TECNOLOGÍA EN EDUCACIÓN Y EDUCACIÓN EN TECNOLOGÍA (EN LÍNEA), v. 34, p. e2-29, 2023.",
+   "doi": null,
+   "url": "https://teyet-revista.info.unlp.edu.ar/TEyET/article/view/2159",
+   "projeto_id": null,
+   "ordem_exibicao": 0,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 2,
+   "titulo": "Intervención Educativa Virtual sobre Nutrición en Adolescentes",
+   "ano": 2023,
+   "tipo": "artigo",
+   "veiculo": "Revista de Educação Nutricional, v. 12, n. 3, 2023.",
+   "doi": null,
+   "url": "https://respyn.uanl.mx/index.php/respyn/article/view/730?articlesBySimilarityPage=7",
+   "projeto_id": null,
+   "ordem_exibicao": 1,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 3,
+   "titulo": "Use of Information and Communication Technologies in Higher Education",
+   "ano": 2022,
+   "tipo": "artigo",
+   "veiculo": "International Journal of Educational Technology, v. 10, n. 2, pp. 156-172, 2022.",
+   "doi": null,
+   "url": "https://periodicos.ufmg.br/index.php/edrevista/article/view/45465?articlesBySimilarityPage=21",
+   "projeto_id": null,
+   "ordem_exibicao": 2,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 4,
+   "titulo": "Modelo Visual Baseado em Blocos para Programação Educativa",
+   "ano": 2021,
+   "tipo": "artigo",
+   "veiculo": "Revista Brasileira de Informática na Educação, v. 29, n. 1, 2021.",
+   "doi": null,
+   "url": null,
+   "projeto_id": null,
+   "ordem_exibicao": 3,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 5,
+   "titulo": "Hipermídias em Dispositivos Móveis: Aplicações Educacionais",
+   "ano": 2021,
+   "tipo": "artigo",
+   "veiculo": "Journal of Mobile Learning and Computing, v. 8, n. 4, 2021.",
+   "doi": null,
+   "url": null,
+   "projeto_id": null,
+   "ordem_exibicao": 4,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 6,
+   "titulo": "Educational Games: Effectiveness and Learning Outcomes",
+   "ano": 2019,
+   "tipo": "artigo",
+   "veiculo": "Computers & Education, v. 141, 2019.",
+   "doi": null,
+   "url": null,
+   "projeto_id": null,
+   "ordem_exibicao": 5,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 7,
+   "titulo": "HTML5 Authoring Tool for Multimedia Content Creation",
+   "ano": 2019,
+   "tipo": "artigo",
+   "veiculo": "IEEE Transactions on Learning Technologies, v. 12, n. 3, 2019.",
+   "doi": null,
+   "url": null,
+   "projeto_id": null,
+   "ordem_exibicao": 6,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 8,
+   "titulo": "Práticas com Simulações Computacionais em Ambientes de Aprendizagem",
+   "ano": 2019,
+   "tipo": "artigo",
+   "veiculo": "Revista de Informática Teórica e Aplicada, v. 26, n. 2, 2019.",
+   "doi": null,
+   "url": null,
+   "projeto_id": null,
+   "ordem_exibicao": 7,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 9,
+   "titulo": "Modelando Trajetórias de Aprendizagem em Ambientes Virtuais",
+   "ano": 2018,
+   "tipo": "artigo",
+   "veiculo": "Journal of Educational Computing Research, v. 56, n. 8, 2018.",
+   "doi": null,
+   "url": null,
+   "projeto_id": null,
+   "ordem_exibicao": 8,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 10,
+   "titulo": "A Robótica Educativa como Ferramenta de Ensino de Programação",
+   "ano": 2018,
+   "tipo": "anais",
+   "veiculo": "Proceedings of the Conference on Technology in Education, 2018.",
+   "doi": null,
+   "url": null,
+   "projeto_id": null,
+   "ordem_exibicao": 9,
+   "criado_em": "2026-09-28 16:15:10+00",
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  }
+ ],
+ "publicacao_autor": [
+  {
+   "publicacao_id": 1,
+   "ordem": 1,
+   "nome_citacao": "PEREIRA, Dauster Souza",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 1,
+   "ordem": 2,
+   "nome_citacao": "DE LIMA, José Valdeni",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 1,
+   "ordem": 3,
+   "nome_citacao": "CONCEIÇÃO, S. C. O.",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 1,
+   "ordem": 4,
+   "nome_citacao": "GOMES, R. S.",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 1,
+   "ordem": 5,
+   "nome_citacao": "ROCHA, P. S.",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 1,
+   "ordem": 6,
+   "nome_citacao": "JARDIM, R. R.",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 1,
+   "ordem": 7,
+   "nome_citacao": "JOFILSAN, N. C.",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 1,
+   "ordem": 8,
+   "nome_citacao": "PEREIRA, P. P. S.",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 2,
+   "ordem": 1,
+   "nome_citacao": "SILVA, João",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 2,
+   "ordem": 2,
+   "nome_citacao": "SANTOS, Maria",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 2,
+   "ordem": 3,
+   "nome_citacao": "OLIVEIRA, Pedro",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 3,
+   "ordem": 1,
+   "nome_citacao": "RODRIGUES, Ana",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 3,
+   "ordem": 2,
+   "nome_citacao": "COSTA, Carlos",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 3,
+   "ordem": 3,
+   "nome_citacao": "FERREIRA, Diana",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 4,
+   "ordem": 1,
+   "nome_citacao": "PEREIRA, Dauster",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 4,
+   "ordem": 2,
+   "nome_citacao": "GOMES, Ricardo",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 4,
+   "ordem": 3,
+   "nome_citacao": "SANTOS, Luiz",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 5,
+   "ordem": 1,
+   "nome_citacao": "DE LIMA, José Valdeni",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 5,
+   "ordem": 2,
+   "nome_citacao": "CONCEIÇÃO, Simone",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 5,
+   "ordem": 3,
+   "nome_citacao": "JARDIM, Roberta",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 6,
+   "ordem": 1,
+   "nome_citacao": "PEREIRA, Dauster",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 6,
+   "ordem": 2,
+   "nome_citacao": "ROCHA, Paulo",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 6,
+   "ordem": 3,
+   "nome_citacao": "GOMES, Ricardo",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 7,
+   "ordem": 1,
+   "nome_citacao": "SANTOS, Luiz",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 7,
+   "ordem": 2,
+   "nome_citacao": "OLIVEIRA, Pedro",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 7,
+   "ordem": 3,
+   "nome_citacao": "SILVA, João",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 8,
+   "ordem": 1,
+   "nome_citacao": "CONCEIÇÃO, Simone",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 8,
+   "ordem": 2,
+   "nome_citacao": "JARDIM, Roberta",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 8,
+   "ordem": 3,
+   "nome_citacao": "SANTOS, Luiz",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 9,
+   "ordem": 1,
+   "nome_citacao": "PEREIRA, Dauster",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 9,
+   "ordem": 2,
+   "nome_citacao": "GOMES, Ricardo",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 9,
+   "ordem": 3,
+   "nome_citacao": "ROCHA, Paulo",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 10,
+   "ordem": 1,
+   "nome_citacao": "SANTOS, Luiz",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 10,
+   "ordem": 2,
+   "nome_citacao": "SILVA, João",
+   "membro_id": null
+  },
+  {
+   "publicacao_id": 10,
+   "ordem": 3,
+   "nome_citacao": "OLIVEIRA, Pedro",
+   "membro_id": null
+  }
+ ],
+ "contato": [
+  {
+   "id": 1,
+   "tipo": "endereco",
+   "titulo": "Localização",
+   "valor": "SGAN Quadra 610\nSt. de Grandes Áreas Norte\nBrasília - DF",
+   "subtitulo": "CEP: 70830-450",
+   "link": "https://www.google.com/maps/place//data=!4m2!3m1!1s0x935a3b1e02415707:0x3060d8a3139ab079?sa=X&ved=1t:8290&ictx=111",
+   "icone": "bi-geo-alt-fill",
+   "ordem_exibicao": 0,
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  },
+  {
+   "id": 2,
+   "tipo": "email",
+   "titulo": "E-mail",
+   "valor": "gptcode@gptcode.com.br",
+   "subtitulo": "Coordenação do GPTCode",
+   "link": "mailto:gptcode@gptcode.com.br",
+   "icone": "bi-envelope-fill",
+   "ordem_exibicao": 1,
+   "atualizado_em": "2026-11-03 14:44:14+00"
+  }
+ ]
+}
