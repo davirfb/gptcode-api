@@ -1,0 +1,9 @@
+# Não vai para a Vercel: só o necessário para a API rodar
+.venv
+.pgdata
+.pytest_cache
+__pycache__
+*.pyc
+tests
+scripts
+docs/evidencias

@@ -58,7 +58,7 @@ def verificar_deploy() -> None:
     avisos = []
 
     def conferir(codigo: str, ok: bool, problema: str) -> None:
-        click.echo(f"  [{'OK   ' if ok else 'AVISO'}] {codigo} {'' if ok else problema}".rstrip())
+        click.echo(f"  [{'OK   ' if ok else 'AVISO'}] {codigo}{'' if ok else ' -> ' + problema}")
         if not ok:
             avisos.append(codigo)
 
