@@ -12,10 +12,10 @@ Infraestrutura escolhida:
 
 | Item | Valor |
 |---|---|
-| URL pública da API | `https://<projeto>.vercel.app/api/v1/` *(preencher)* |
-| Documentação | `https://<projeto>.vercel.app/api/docs` *(preencher)* |
-| Região do banco (Neon) | *(preencher, ex.: AWS sa-east-1 São Paulo)* |
-| Região da função (Vercel) | *(preencher, ex.: gru1 São Paulo)* |
+| URL pública da API | <https://gptcode-api.vercel.app/api/v1/> |
+| Documentação | <https://gptcode-api.vercel.app/api/docs> |
+| Região do banco (Neon) | AWS sa-east-1 (São Paulo) |
+| Região da função (Vercel) | iad1 (Washington, D.C.) — padrão da Vercel |
 
 ---
 
@@ -64,13 +64,13 @@ Infraestrutura escolhida:
    | `CORS_ORIGINS` | `https://gptcode-ifb.onrender.com` (site que consome a API) |
 
    **Não** cadastre `DESENVOLVIMENTO`.
-4. Clique em **Deploy**. Ao final, abra `https://<projeto>.vercel.app/api/docs` e `.../api/v1/saude`.
+4. Clique em **Deploy**. Ao final, abra `https://gptcode-api.vercel.app/api/docs` e `.../api/v1/saude`.
 5. Opcional: em **Settings → Functions → Region**, use a mesma região do banco para diminuir a latência.
 
 ### 1.3 Conferência após o deploy
 
 ```powershell
-python scripts/testar_producao.py https://<projeto>.vercel.app
+python scripts/testar_producao.py https://gptcode-api.vercel.app
 ```
 
 O script faz requisições reais à URL pública (documentação, CRUD, validação, autenticação, autorização, HTTPS e
@@ -157,17 +157,17 @@ Nenhum problema encontrado.
 Para repetir com as variáveis de produção (sem gravá-las em arquivo), no PowerShell:
 
 ```powershell
-$env:SECRET_KEY="..."; $env:DATABASE_URL="..."; $env:ALLOWED_HOSTS="<projeto>.vercel.app"; flask --app app verificar-deploy
+$env:SECRET_KEY="..."; $env:DATABASE_URL="..."; $env:ALLOWED_HOSTS="gptcode-api.vercel.app"; flask --app app verificar-deploy
 ```
 
 ---
 
 ## 4. Evidências a anexar na entrega
 
-- [ ] Print de `https://<projeto>.vercel.app/api/docs` (Swagger) com o cadeado do HTTPS no navegador.
+- [ ] Print de `https://gptcode-api.vercel.app/api/docs` (Swagger) com o cadeado do HTTPS no navegador.
 - [ ] Print de `GET /api/v1/rota-inexistente` mostrando o JSON genérico, sem página de depuração (`DEBUG` desligado).
 - [ ] Print das variáveis de ambiente na Vercel, com os **valores ocultos**.
 - [ ] Saída de `flask --app app verificar-deploy` (seção 3).
 - [ ] Arquivo `docs/evidencias/producao-<data>.md` gerado por `scripts/testar_producao.py` (duas execuções: antes e
   depois de um novo deploy, para a persistência).
-- [ ] Opcional: `curl -I http://<projeto>.vercel.app` mostrando o redirecionamento para HTTPS.
+- [ ] Opcional: `curl -I http://gptcode-api.vercel.app` mostrando o redirecionamento para HTTPS.

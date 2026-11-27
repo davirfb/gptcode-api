@@ -7,9 +7,9 @@ autenticação JWT, testes e hospedagem online.
 
 | | |
 |---|---|
-| **API (produção)** | `https://<projeto>.vercel.app/api/v1/` — *preencher após o deploy* |
-| **Documentação (Swagger UI)** | `https://<projeto>.vercel.app/api/docs` |
-| **Especificação OpenAPI** | `https://<projeto>.vercel.app/api/openapi.yaml` ([arquivo](docs/openapi.yaml)) |
+| **API (produção)** | <https://gptcode-api.vercel.app/api/v1/> |
+| **Documentação (Swagger UI)** | <https://gptcode-api.vercel.app/api/docs> |
+| **Especificação OpenAPI** | <https://gptcode-api.vercel.app/api/openapi.yaml> ([arquivo](docs/openapi.yaml)) |
 | **Relatório de testes** | [docs/RELATORIO_TESTES.md](docs/RELATORIO_TESTES.md) |
 | **Implantação e segurança** | [docs/DEPLOY.md](docs/DEPLOY.md) |
 

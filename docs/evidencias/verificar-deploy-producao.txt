@@ -1,0 +1,13 @@
+Verificação da configuração de produção:
+  [OK   ] GPT.D001 modo de produção
+  [OK   ] GPT.S001 SECRET_KEY
+  [OK   ] GPT.H001 ALLOWED_HOSTS
+  [OK   ] GPT.B001 banco remoto
+  [OK   ] GPT.B002 conexão criptografada
+  [OK   ] GPT.B003 usuário próprio da aplicação
+  [OK   ] GPT.C001 CORS
+  [OK   ] GPT.T001 validade do token
+  [OK   ] GPT.P001 proxy HTTPS
+  [OK   ] GPT.G001 .env fora do Git
+
+Nenhum problema encontrado.

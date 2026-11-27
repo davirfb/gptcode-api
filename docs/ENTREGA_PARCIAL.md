@@ -4,7 +4,7 @@
 **Disciplina:** Programação para Internet — TSI/IFB
 **Equipe:** Davi Rocha Fortes Bezerra, Gabriel Azevedo Marques, Lucas Henrique Ferreira Alves, Luiz Gustavo Souza Batista
 
-**Repositório:** `<link do GitHub>` *(preencher)*
+**Repositório:** <https://github.com/davirfb/gptcode-api>
 
 ## 1. Ponto de partida
 

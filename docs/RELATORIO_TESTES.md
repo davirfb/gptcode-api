@@ -7,7 +7,7 @@ Os testes foram feitos em duas frentes:
    roda com a **configuração de produção** (sem modo de desenvolvimento, HTTPS e `ALLOWED_HOSTS`).
    Comando: `python -m pytest`. Saída completa: [evidencias/pytest-local.txt](evidencias/pytest-local.txt).
 2. **Testes no ambiente hospedado**: `scripts/testar_producao.py <URL>` faz requisições reais à URL pública da
-   Vercel e grava a tabela esperado × obtido em `evidencias/producao-<data>.md` (seção 7).
+   Vercel e grava a tabela esperado × obtido em `evidencias/producao-<data>.md` (seção 8).
 
 Resultado da última execução local: **86 de 86 aprovados**.
 
@@ -135,28 +135,40 @@ respectivo perfil; `anônimo` não envia token. Todas as requisições com corpo
 
 ## 8. Ambiente hospedado (seção 3.6)
 
-Executado com `python scripts/testar_producao.py https://<projeto>.vercel.app`. A tabela completa, com o tempo de
-cada resposta, fica em `evidencias/producao-<data>.md`.
+URL: <https://gptcode-api.vercel.app> (função na Vercel + PostgreSQL no Neon, AWS sa-east-1 São Paulo).
+Executado em 27/11/2026 com `python scripts/testar_producao.py https://gptcode-api.vercel.app`, que faz
+requisições reais pela internet. A tabela completa, com a resposta e o tempo de cada requisição, está em
+[evidencias/producao-2026-11-27-1459.md](evidencias/producao-2026-11-27-1459.md).
 
-| ID | Finalidade | Requisição | Resultado esperado | Situação |
-|---|---|---|---|---|
-| H01 | Documentação publicada | `GET /api/docs` | 200 com o Swagger | *preencher após o deploy* |
-| H02 | Especificação acessível | `GET /api/openapi.yaml` | 200 | |
-| H03 | HTTPS com HSTS | cabeçalho `Strict-Transport-Security` | presente | |
-| H04 | API ↔ banco | `GET /api/v1/saude` | `banco_de_dados: ok` | |
-| H05 | Listagem pública paginada | `GET /api/v1/projetos?page_size=3` | 200 com `count`, `next`, `results` | |
-| H06 | Registro inexistente | `GET /api/v1/projetos/999999` | 404 | |
-| H07 | `DEBUG` desligado | `GET /api/v1/rota-que-nao-existe` | 404 JSON sem detalhes | |
-| H08 | Sem autenticação | `POST /api/v1/categorias` sem token | 401 | |
-| H09 | Credenciais inválidas | `POST /api/v1/auth/login` com senha errada | 401 | |
-| H10 | Credenciais válidas | `POST /api/v1/auth/login` | 200 com token | |
-| H11–H14 | CRUD online | `POST`, `GET`, `PATCH`, `PUT /api/v1/categorias` | 201, 200, 200, 200 | |
-| H15 | Duplicidade | `POST /api/v1/categorias` (mesmo título) | 409 | |
-| H16 | Validação | `POST /api/v1/projetos` inválido | 422 | |
-| H17–H18 | Operações não autorizadas | `DELETE /categorias/{id}` e `GET /usuarios` como editor | 403 | |
-| H19 | Conta desativada | `GET /auth/me` com o token do editor desativado | 401 | |
-| H20–H21 | Exclusão online | `DELETE` como admin e `GET` depois | 204 e 404 | |
-| P01 | Persistência | contato "Teste de persistência" criado na execução anterior | continua no banco após novo deploy | |
+| ID | Finalidade | Requisição | Resultado esperado | Resultado obtido | Situação |
+|---|---|---|---|---|---|
+| H01 | Documentação publicada | `GET /api/docs` | 200 com o Swagger | 200, página do Swagger | Aprovado |
+| H02 | Especificação acessível | `GET /api/openapi.yaml` | 200 | 200, `openapi: 3.0.3` | Aprovado |
+| H03 | HTTPS com HSTS | cabeçalho `Strict-Transport-Security` | presente | `max-age=31536000; includeSubDomains` | Aprovado |
+| H04 | API ↔ banco | `GET /api/v1/saude` | `banco_de_dados: ok` | `{"status": "ok", "banco_de_dados": "ok"}` | Aprovado |
+| H05 | Listagem pública paginada | `GET /api/v1/projetos?page_size=3` | 200 com `count`, `next`, `results` | 200, `count=9`, 3 itens | Aprovado |
+| H06 | Registro inexistente | `GET /api/v1/projetos/999999` | 404 | 404, "Projeto não encontrado." | Aprovado |
+| H07 | `DEBUG` desligado | `GET /api/v1/rota-que-nao-existe` | 404 JSON sem detalhes | 404, `{"erro": "Recurso não encontrado."}` | Aprovado |
+| H08 | Sem autenticação | `POST /api/v1/categorias` sem token | 401 | 401, "Autenticação necessária..." | Aprovado |
+| H09 | Credenciais inválidas | `POST /api/v1/auth/login` com senha errada | 401 | 401, "E-mail ou senha incorretos." | Aprovado |
+| H10 | Credenciais válidas | `POST /api/v1/auth/login` | 200 com token | 200, token recebido | Aprovado |
+| H11 | Criar (POST) | `POST /api/v1/categorias` | 201 com `Location` | 201, `Location: /api/v1/categorias/5` | Aprovado |
+| H12 | Consultar o criado | `GET /api/v1/categorias/5` | 200 com o mesmo título | 200 | Aprovado |
+| H13 | Atualização parcial | `PATCH /api/v1/categorias/5` | 200, `ordem_exibicao=99` | 200, `ordem_exibicao=99` | Aprovado |
+| H14 | Atualização completa | `PUT /api/v1/categorias/5` | 200 com o novo título | 200 | Aprovado |
+| H15 | Duplicidade | `POST /api/v1/categorias` (mesmo título) | 409 | 409, "Já existe uma categoria com este título." | Aprovado |
+| H16 | Validação | `POST /api/v1/projetos` inválido | 422 com `campos` | 422, erros em `titulo` e `modalidade` | Aprovado |
+| H17 | Editor excluindo | `DELETE /api/v1/categorias/5` como editor | 403 | 403, "Apenas administradores..." | Aprovado |
+| H18 | Editor em `/usuarios` | `GET /api/v1/usuarios` como editor | 403 | 403 | Aprovado |
+| H19 | Conta desativada | `GET /auth/me` com o token do editor desativado | 401 | 401, "Token revogado ou conta desativada." | Aprovado |
+| H20 | Excluir como admin | `DELETE /api/v1/categorias/5` | 204 | 204, sem corpo | Aprovado |
+| H21 | Excluído não existe | `GET /api/v1/categorias/5` | 404 | 404, "Categoria não encontrada." | Aprovado |
+| P01 | Persistência | contato "Teste de persistência" criado na execução anterior | continua no banco após novo deploy | *aguardando a execução após o novo deploy* | Pendente |
+
+**Resultado: 21 de 22 aprovados; P01 depende de uma segunda execução depois de um novo deploy.**
+
+Verificação da configuração com os valores reais de produção (`flask --app app verificar-deploy`): **10 de 10
+itens OK** ([evidencias/verificar-deploy-producao.txt](evidencias/verificar-deploy-producao.txt)).
 
 ## 9. Falhas identificadas e correções
 
@@ -168,6 +180,8 @@ cada resposta, fica em `evidencias/producao-<data>.md`.
 | F4 | **Um único token compartilhado** (`API_TOKEN`) no PI III: não dava para testar credenciais inválidas, perfis nem revogar o acesso de uma pessoa. | Requisitos de autenticação do enunciado. | Login por usuário com JWT, perfis `admin`/`editor` e revogação no logout ou na desativação. |
 | F5 | **Documentação quebrada**: descrições com vírgula dentro de `{...}` no YAML viravam campos soltos, e uma resposta reaproveitada usava `$ref` onde o OpenAPI não permite. | Teste S11 (validação da especificação). | Descrições entre aspas e respostas reaproveitadas com âncoras YAML. |
 | F6 | **Teste com dado inexistente**: o teste de intervalo de anos usava 2024–2025, mas a semente só tem publicações até 2023. | Teste F09 falhou. | Teste ajustado para 2019–2021 (não era falha da API). |
+| F7 | **API não subia na Vercel** (`FUNCTION_INVOCATION_FAILED` em todas as rotas). O log mostrava `RuntimeError: Defina SECRET_KEY...`: o valor da variável ficou vazio ao colar o `.env` inteiro no painel. | Primeiro acesso à URL pública e log da função na Vercel. | Valores de `SECRET_KEY` e `DATABASE_URL` cadastrados de novo, um a um, e novo deploy. A falha mostra que a proteção funciona: sem chave forte, a API se recusa a subir em produção. |
+| F8 | **Primeira execução online parou no H10** (9 de 10): a senha do administrador foi digitada diferente da cadastrada. As 2 tentativas erradas foram contadas pelo limite de login. | `scripts/testar_producao.py` ([evidencias/producao-2026-11-27-1456.md](evidencias/producao-2026-11-27-1456.md)). | Senha do administrador redefinida com `criar-admin`; nova execução com 21 de 22 aprovados. Não era falha da API. |
 
 ## 10. Capturas de tela
 
