@@ -184,13 +184,76 @@ itens OK** ([evidencias/verificar-deploy-producao.txt](evidencias/verificar-depl
 | F6 | **Teste com dado inexistente**: o teste de intervalo de anos usava 2024–2025, mas a semente só tem publicações até 2023. | Teste F09 falhou. | Teste ajustado para 2019–2021 (não era falha da API). |
 | F7 | **API não subia na Vercel** (`FUNCTION_INVOCATION_FAILED` em todas as rotas). O log mostrava `RuntimeError: Defina SECRET_KEY...`: o valor da variável ficou vazio ao colar o `.env` inteiro no painel. | Primeiro acesso à URL pública e log da função na Vercel. | Valores de `SECRET_KEY` e `DATABASE_URL` cadastrados de novo, um a um, e novo deploy. A falha mostra que a proteção funciona: sem chave forte, a API se recusa a subir em produção. |
 | F8 | **Primeira execução online parou no H10** (9 de 10): a senha do administrador foi digitada diferente da cadastrada. As 2 tentativas erradas foram contadas pelo limite de login. | `scripts/testar_producao.py` ([evidencias/producao-2026-11-27-1456.md](evidencias/producao-2026-11-27-1456.md)). | Senha do administrador redefinida com `criar-admin`; nova execução com 21 de 22 aprovados. Não era falha da API. |
+| F9 | **Exemplos errados no Swagger**: o exemplo de usuário mostrava `perfil: admin` com `perfil_rotulo: Editor`, e o cabeçalho `Location` de qualquer recurso tinha como exemplo `/api/v1/projetos/10`. Além disso, os acentos chegavam escapados (`não`) ao abrir a API no navegador. | Revisão das capturas de tela (seção 10). | Exemplos corrigidos em `docs/openapi.yaml` e respostas JSON com UTF-8 direto (`ensure_ascii = False`). As capturas 10.4 e 10.9 são anteriores à correção. |
 
 ## 10. Capturas de tela
 
-*Adicionar na pasta `evidencias/` e referenciar aqui:*
+Capturas feitas em 27/11/2026 no Swagger UI publicado em <https://gptcode-api.vercel.app/api/docs>. A conta usada
+nas capturas (`teste@gmail.com`) foi criada só para elas e desativada em seguida, o que revoga o token que aparece
+nas imagens.
 
-- [ ] Swagger: login (`POST /auth/login`) e botão **Authorize** com o token.
-- [ ] Swagger: `POST /projetos` com 201 e `DELETE` como editor com 403.
-- [ ] Postman ou Swagger: requisição com credenciais inválidas (401).
-- [ ] Terminal com `python -m pytest` (86 passed).
-- [ ] Terminal com `scripts/testar_producao.py` contra a URL pública.
+### 10.1 Documentação publicada com HTTPS
+
+![Swagger UI na URL pública, com HTTPS](evidencias/prints/01-swagger-https.png)
+
+### 10.2 Login com credenciais válidas (200 + token JWT) — teste H10
+
+![POST /auth/login com resposta 200 e access_token](evidencias/prints/02-login-200.png)
+
+### 10.3 Token cadastrado no botão Authorize
+
+![Janela Available authorizations com o token autorizado](evidencias/prints/03a-authorize.png)
+
+### 10.4 Requisição autenticada (200) e cabeçalhos de segurança
+
+`GET /auth/me` com `Authorization: Bearer <token>`: a API reconhece a conta e o perfil `admin`. Nos cabeçalhos da
+resposta aparecem `strict-transport-security`, `content-security-policy`, `x-frame-options: DENY`,
+`x-content-type-options: nosniff` e `cache-control: no-store`.
+
+![GET /auth/me com resposta 200 e cabeçalhos de segurança](evidencias/prints/03b-auth-me-200.png)
+
+### 10.5 Criar registro (201 + Location) — teste H11
+
+![POST /categorias com resposta 201 e cabeçalho location](evidencias/prints/04-post-categoria-201.png)
+
+### 10.6 Duplicidade recusada (409) — teste H15
+
+O mesmo título enviado duas vezes: a segunda requisição recebe 409 com a mensagem por campo, sem expor o banco.
+
+![POST /categorias repetido com resposta 409](evidencias/prints/05-post-duplicado-409.png)
+
+### 10.7 Credenciais inválidas (401) — teste H09
+
+![POST /auth/login com senha errada e resposta 401](evidencias/prints/06-login-invalido-401.png)
+
+### 10.8 Escrita sem token (401) — teste H08
+
+Depois do *Logout* no Swagger, a requisição sai sem `Authorization` e é recusada; a resposta traz
+`www-authenticate: Bearer`.
+
+![POST /categorias sem token com resposta 401](evidencias/prints/07-sem-token-401.png)
+
+### 10.9 Erro sem detalhes internos (`DEBUG` desligado) — teste H07
+
+Rota inexistente aberta direto no navegador: só o JSON genérico, sem página de depuração nem pilha de erro.
+(`\u00e3` é o "ã" escapado no JSON.)
+
+![GET /api/v1/rota-inexistente com o JSON de 404](evidencias/prints/08-erro-sem-detalhes-404.png)
+
+### 10.10 Deploys em produção na Vercel
+
+Cada `git push` na branch `main` gera um deploy de produção (commits `88b39cc`, `aa9bd9f` e `274c583`); os dois
+*Redeploy* são da correção da falha F7.
+
+![Lista de deploys da Vercel com status Ready](evidencias/prints/10-vercel-deployments.png)
+
+### 10.11 Banco de dados no Neon (São Paulo)
+
+![Projeto gptcode-api no Neon, região AWS South America East 1](evidencias/prints/11-neon-sao-paulo.png)
+
+### 10.12 Testes no terminal
+
+Final da execução de `scripts/testar_producao.py` contra a URL pública (**22/22 aprovados**) e de
+`python -m pytest` (**86 passed**).
+
+![Terminal com 22/22 aprovados e 86 passed](evidencias/prints/12-terminal-testes.png)

@@ -47,6 +47,7 @@ def env_lista(nome: str) -> list[str]:
 
 class JSONProvider(DefaultJSONProvider):
     sort_keys = False  # mantém a ordem dos campos como no código (id primeiro)
+    ensure_ascii = False  # "não" em vez de "não" ao abrir a resposta no navegador
 
     @staticmethod
     def default(o):

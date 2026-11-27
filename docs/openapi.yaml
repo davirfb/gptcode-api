@@ -896,8 +896,8 @@ components:
 
   headers:
     Location:
-      description: Endereço do registro criado.
-      schema: {type: string, example: /api/v1/projetos/10}
+      description: "Endereço do registro criado, no formato `/api/v1/<recurso>/<id>` (ex.: `/api/v1/categorias/10`)."
+      schema: {type: string}
 
   parameters:
     Id:
@@ -1114,7 +1114,7 @@ components:
         id: {type: integer, example: 2}
         nome: {type: string, example: Editor GPTcode}
         email: {type: string, format: email, example: editor@ifb.edu.br}
-        perfil: {type: string, enum: [admin, editor]}
+        perfil: {type: string, enum: [admin, editor], example: editor}
         perfil_rotulo: {type: string, example: Editor}
         ativo: {type: boolean}
         criado_em: {type: string, format: date-time}
