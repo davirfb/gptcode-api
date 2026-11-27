@@ -27,12 +27,12 @@ num repositório próprio, só com o back-end.
 | Segurança de produção | ✔ `SECRET_KEY`/`DATABASE_URL` por variável de ambiente, `ALLOWED_HOSTS`, HTTPS + HSTS, cabeçalhos de segurança, CORS restrito, erros sem detalhes internos, comando `verificar-deploy` (equivalente ao `check --deploy`) | `gptcode/__init__.py`, `gptcode/comandos.py`, `docs/DEPLOY.md` |
 | Testes automatizados | ✔ 86 testes pytest contra PostgreSQL real, todos aprovados | `tests/`, `docs/RELATORIO_TESTES.md` |
 
-## 3. Em desenvolvimento (até 03/12)
+## 3. Andamento
 
-- [ ] Publicar a API na Vercel e o banco no Neon (passo a passo pronto em `docs/DEPLOY.md`).
-- [ ] Rodar `scripts/testar_producao.py` na URL pública (antes e depois de um novo deploy, para a persistência) e
-  completar a seção 8 do relatório de testes.
-- [ ] Capturas de tela (Swagger, HTTPS, variáveis de ambiente, erros 401/403).
+- [x] API publicada na Vercel e banco no Neon (São Paulo): <https://gptcode-api.vercel.app/api/docs>.
+- [x] `scripts/testar_producao.py` executado na URL pública: **22 de 22 aprovados**, inclusive a persistência dos
+  dados depois de um novo deploy.
+- [x] Capturas de tela das principais operações (seção 6).
 - [ ] Opcional: o site do PI III passar a consumir esta API (CORS já preparado).
 - [ ] Apresentação.
 
@@ -46,7 +46,10 @@ reinício da função.
 
 ## 5. Testes já realizados
 
-`python -m pytest`: **86 aprovados, 0 reprovados** ([saída completa](evidencias/pytest-local.txt)), cobrindo:
+**No ambiente hospedado:** 22 de 22 aprovados (documentação, HTTPS, CRUD, validação, 401, 403, 409 e
+persistência).
+
+**Automatizados, na máquina local:** `python -m pytest`: **86 aprovados, 0 reprovados** ([saída completa](evidencias/pytest-local.txt)), cobrindo:
 
 | Categoria | Testes |
 |---|---|
@@ -60,3 +63,20 @@ reinício da função.
 
 Falhas encontradas e corrigidas: veja a seção 9 do [relatório de testes](RELATORIO_TESTES.md). A principal foi um
 defeito herdado do PI III, em que o bloqueio de tentativas deixava de funcionar depois do primeiro bloqueio.
+
+## 6. Evidências (capturas de tela)
+
+Capturas feitas em 27/11/2026 no Swagger UI publicado em <https://gptcode-api.vercel.app/api/docs>. A conta usada
+foi criada só para as capturas e desativada em seguida, o que invalida a senha e o token que aparecem nelas.
+
+| # | Evidência | Arquivo |
+|---|---|---|
+| 6.1 | Documentação Swagger publicada com HTTPS | ![](evidencias/prints/01-swagger-https.png) |
+| 6.2 | Login com credenciais válidas (200 e token JWT) | ![](evidencias/prints/02-login-200.png) |
+| 6.3 | Requisição autenticada (200) e cabeçalhos de segurança | ![](evidencias/prints/03b-auth-me-200.png) |
+| 6.4 | Criação de registro (201 e cabeçalho Location) | ![](evidencias/prints/04-post-categoria-201.png) |
+| 6.5 | Validação: registro duplicado recusado (409) | ![](evidencias/prints/05-post-duplicado-409.png) |
+| 6.6 | Autenticação: senha errada (401) | ![](evidencias/prints/06-login-invalido-401.png) |
+| 6.7 | Autenticação: escrita sem token (401) | ![](evidencias/prints/07-sem-token-401.png) |
+| 6.8 | Erro sem detalhes internos (DEBUG desligado) | ![](evidencias/prints/08-erro-sem-detalhes-404.png) |
+| 6.9 | Testes no terminal: 22 de 22 online e 86 aprovados no pytest | ![](evidencias/prints/12-terminal-testes.png) |
