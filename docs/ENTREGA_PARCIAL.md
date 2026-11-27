@@ -1,7 +1,7 @@
-# Entrega parcial — 26/11/2026
+# Entrega parcial (26/11/2026)
 
 **Projeto:** API GPTcode (expansão da API do Projeto Integrador III)
-**Disciplina:** Programação para Internet — TSI/IFB
+**Disciplina:** Programação para Internet (TSI/IFB)
 **Equipe:** Davi Rocha Fortes Bezerra, Gabriel Azevedo Marques, Lucas Henrique Ferreira Alves, Luiz Gustavo Souza Batista
 
 **Repositório:** <https://github.com/davirfb/gptcode-api>
@@ -50,13 +50,13 @@ reinício da função.
 
 | Categoria | Testes |
 |---|---|
-| CRUD | 18 cenários (C01–C18), inclusive registros inexistentes e registros em uso |
-| Validação | 17 cenários (V01–V17): obrigatórios, tipos, limites, opções, duplicidade, JSON malformado |
-| Autenticação | 9 cenários (A01–A09): sem token, credenciais inválidas e válidas, token expirado/falso, logout, força bruta |
-| Autorização | 9 cenários (Z01–Z09): editor × admin, usuários, mensagens, dados privados |
-| Filtros, busca e ordenação | 11 cenários (F01–F11) |
-| Paginação | 4 cenários (P01–P04) |
-| Segurança / produção | 13 cenários (S01–S13) |
+| CRUD | 18 cenários (C01 a C18), inclusive registros inexistentes e registros em uso |
+| Validação | 17 cenários (V01 a V17): obrigatórios, tipos, limites, opções, duplicidade, JSON malformado |
+| Autenticação | 9 cenários (A01 a A09): sem token, credenciais inválidas e válidas, token expirado/falso, logout, força bruta |
+| Autorização | 9 cenários (Z01 a Z09): editor × admin, usuários, mensagens, dados privados |
+| Filtros, busca e ordenação | 11 cenários (F01 a F11) |
+| Paginação | 4 cenários (P01 a P04) |
+| Segurança / produção | 13 cenários (S01 a S13) |
 
 Falhas encontradas e corrigidas: veja a seção 9 do [relatório de testes](RELATORIO_TESTES.md). A principal foi um
 defeito herdado do PI III, em que o bloqueio de tentativas deixava de funcionar depois do primeiro bloqueio.
