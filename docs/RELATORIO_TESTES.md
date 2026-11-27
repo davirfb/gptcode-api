@@ -240,18 +240,25 @@ Rota inexistente aberta direto no navegador: só o JSON genérico, sem página d
 
 ![GET /api/v1/rota-inexistente com o JSON de 404](evidencias/prints/08-erro-sem-detalhes-404.png)
 
-### 10.10 Deploys em produção na Vercel
+### 10.10 Variáveis de ambiente na Vercel
+
+`SECRET_KEY`, `DATABASE_URL` e `CORS_ORIGINS` ficam só no painel da Vercel, como segredos (o valor não pode ser
+lido depois de salvo). Nenhuma delas está no repositório.
+
+![Variáveis de ambiente da Vercel com valores ocultos](evidencias/prints/09-vercel-variaveis.jpg)
+
+### 10.11 Deploys em produção na Vercel
 
 Cada `git push` na branch `main` gera um deploy de produção (commits `88b39cc`, `aa9bd9f` e `274c583`); os dois
 *Redeploy* são da correção da falha F7.
 
 ![Lista de deploys da Vercel com status Ready](evidencias/prints/10-vercel-deployments.png)
 
-### 10.11 Banco de dados no Neon (São Paulo)
+### 10.12 Banco de dados no Neon (São Paulo)
 
 ![Projeto gptcode-api no Neon, região AWS South America East 1](evidencias/prints/11-neon-sao-paulo.png)
 
-### 10.12 Testes no terminal
+### 10.13 Testes no terminal
 
 Final da execução de `scripts/testar_producao.py` contra a URL pública (**22/22 aprovados**) e de
 `python -m pytest` (**86 passed**).
