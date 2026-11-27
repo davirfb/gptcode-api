@@ -138,7 +138,9 @@ respectivo perfil; `anônimo` não envia token. Todas as requisições com corpo
 URL: <https://gptcode-api.vercel.app> (função na Vercel + PostgreSQL no Neon, AWS sa-east-1 São Paulo).
 Executado em 27/11/2026 com `python scripts/testar_producao.py https://gptcode-api.vercel.app`, que faz
 requisições reais pela internet. A tabela completa, com a resposta e o tempo de cada requisição, está em
-[evidencias/producao-2026-11-27-1459.md](evidencias/producao-2026-11-27-1459.md).
+[evidencias/producao-2026-11-27-1459.md](evidencias/producao-2026-11-27-1459.md). Depois houve um novo deploy
+(commit `aa9bd9f`) e o script foi executado de novo às 15:05
+([evidencias/producao-2026-11-27-1505.md](evidencias/producao-2026-11-27-1505.md)), com todos os testes aprovados.
 
 | ID | Finalidade | Requisição | Resultado esperado | Resultado obtido | Situação |
 |---|---|---|---|---|---|
@@ -163,9 +165,9 @@ requisições reais pela internet. A tabela completa, com a resposta e o tempo d
 | H19 | Conta desativada | `GET /auth/me` com o token do editor desativado | 401 | 401, "Token revogado ou conta desativada." | Aprovado |
 | H20 | Excluir como admin | `DELETE /api/v1/categorias/5` | 204 | 204, sem corpo | Aprovado |
 | H21 | Excluído não existe | `GET /api/v1/categorias/5` | 404 | 404, "Categoria não encontrada." | Aprovado |
-| P01 | Persistência | contato "Teste de persistência" criado na execução anterior | continua no banco após novo deploy | *aguardando a execução após o novo deploy* | Pendente |
+| P01 | Persistência | contato "Teste de persistência" criado na execução anterior | continua no banco após novo deploy | 200, contato encontrado na execução de 15:05, após o novo deploy | Aprovado |
 
-**Resultado: 21 de 22 aprovados; P01 depende de uma segunda execução depois de um novo deploy.**
+**Resultado: 22 de 22 aprovados.**
 
 Verificação da configuração com os valores reais de produção (`flask --app app verificar-deploy`): **10 de 10
 itens OK** ([evidencias/verificar-deploy-producao.txt](evidencias/verificar-deploy-producao.txt)).
