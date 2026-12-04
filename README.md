@@ -12,6 +12,7 @@ autenticação JWT, testes e hospedagem online.
 | **Especificação OpenAPI** | <https://gptcode-api.vercel.app/api/openapi.yaml> ([arquivo](docs/openapi.yaml)) |
 | **Relatório de testes** | [docs/RELATORIO_TESTES.md](docs/RELATORIO_TESTES.md) |
 | **Implantação e segurança** | [docs/DEPLOY.md](docs/DEPLOY.md) |
+| **Demonstração em vídeo** | <https://youtu.be/MFVllaFw7QA> |
 
 ## O que a API faz
 
